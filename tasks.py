@@ -31,7 +31,7 @@ def setup():
 
 def back():
     """Sobe a API (FastAPI)."""
-    run([str(PY), "-m", "fastapi", "dev", "main.py"], cwd=BACK)
+    run([str(PY), "-m", "app.main"], cwd=BACK)
 
 
 def front():
@@ -42,7 +42,7 @@ def front():
 def dev():
     """Sobe back e front juntos. Ctrl+C encerra os dois."""
     procs = [
-        subprocess.Popen([str(PY), "-m", "fastapi", "dev", "main.py"], cwd=BACK),
+        subprocess.Popen([str(PY), "-m", "app.main"], cwd=BACK),
         subprocess.Popen([NPM, "run", "dev"], cwd=FRONT),
     ]
     try:
