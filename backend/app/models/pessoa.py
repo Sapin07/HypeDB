@@ -33,3 +33,23 @@ class Membro(BaseModel):
     data_saida: date | None = None
     motivo_saida: str | None = None
     status: StatusMembro = StatusMembro.ATIVO
+
+class Colaborador(BaseModel):
+    id_pessoa: int
+    tipo_vinculo: str | None = None
+    organizacao: str | None = None
+    link_lattes_linkedin: str | None = None
+
+class Area(BaseModel):
+    id_area: int
+    nome: str
+
+class Expertise(BaseModel):
+    id_expertise: int
+    nome: str
+    id_area: int
+
+class PessoaExpertise(BaseModel):
+    id_pessoa: int
+    id_expertise: int
+    nivel: int | None = None
