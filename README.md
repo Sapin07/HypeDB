@@ -26,6 +26,7 @@ roda `npm install` no frontend.
 
 | Comando | O que faz |
 |---|---|
+| `python tasks.py db` | cria o schema no banco (`backend/db/*.sql`); `db --reset` apaga tudo e recria |
 | `python tasks.py dev` | sobe backend e frontend juntos |
 | `python tasks.py back` | sobe só a API (http://localhost:8000, docs em `/docs`) |
 | `python tasks.py front` | sobe só o frontend (http://localhost:5173) |

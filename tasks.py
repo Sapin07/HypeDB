@@ -39,6 +39,11 @@ def front():
     run([NPM, "run", "dev"], cwd=FRONT)
 
 
+def db():
+    """Cria o schema (backend/db/*.sql). Use `db --reset` para apagar e recriar"""
+    run([str(PY), "-m", "app.scripts.init_db", *sys.argv[2:]], cwd=BACK)
+
+
 def dev():
     """Sobe back e front juntos. Ctrl+C encerra os dois."""
     procs = [
@@ -56,7 +61,7 @@ def dev():
                 p.terminate()
 
 
-TASKS = {"setup": setup, "dev": dev, "back": back, "front": front}
+TASKS = {"setup": setup, "db": db, "dev": dev, "back": back, "front": front}
 
 if __name__ == "__main__":
     nome = sys.argv[1] if len(sys.argv) > 1 else None
