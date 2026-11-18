@@ -39,7 +39,7 @@ class Atividade(BaseModel):
 
 class Evento(Atividade):
     tipo_evento: str | None = None
-    capacide: int | None = Field(default = None, gt = 0)
+    capacidade: int | None = Field(default = None, gt = 0)
 
 class Reuniao(Atividade):
     pauta: str | None = None
@@ -60,7 +60,7 @@ class OferecimentoAEX(Atividade):
     id_ae: int
     periodo: str | None = None
     vagas: int | None = Field(default = None, gt = 0)
-    carga_horario: int | None = Field(default = None, gt = 0)
+    carga_horaria: float | None = Field(default = None, gt = 0)
 
 class AtividadeExtensao(BaseModel):
     id_ae: int

@@ -15,6 +15,7 @@ class Parceiro(BaseModel):
     contato: str | None = None
 
 class ParceiroAtividade(BaseModel):
+    id_parceiro: int
     id_atividade: int
 
 

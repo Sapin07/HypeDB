@@ -15,7 +15,7 @@ class StatusParticipacao(StrEnum):
 # RESTO
 
 class Papel(BaseModel):
-    id_papel = int
+    id_papel: int
     nome: str
     descricao: str | None = None
 
