@@ -1,0 +1,51 @@
+{
+  "consulta": "rc06_requisitos_demandados",
+  "params": {
+    "subtipo": null,
+    "de": null,
+    "ate": null,
+    "limite": 10
+  },
+  "linhas": [
+    {
+      "posicao": 1,
+      "id_requisito": 1,
+      "nome": "Python",
+      "atividades": 5,
+      "obrigatorias": 3,
+      "nivel_medio": 2.4
+    },
+    {
+      "posicao": 2,
+      "id_requisito": 4,
+      "nome": "Git",
+      "atividades": 3,
+      "obrigatorias": 2,
+      "nivel_medio": 1.5
+    },
+    {
+      "posicao": 3,
+      "id_requisito": 2,
+      "nome": "Estatística básica",
+      "atividades": 2,
+      "obrigatorias": 1,
+      "nivel_medio": 1.5
+    },
+    {
+      "posicao": 3,
+      "id_requisito": 3,
+      "nome": "Machine Learning",
+      "atividades": 2,
+      "obrigatorias": 1,
+      "nivel_medio": 2.0
+    },
+    {
+      "posicao": 5,
+      "id_requisito": 5,
+      "nome": "SQL",
+      "atividades": 2,
+      "obrigatorias": 0,
+      "nivel_medio": 2.0
+    }
+  ]
+}

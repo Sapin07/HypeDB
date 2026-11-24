@@ -1,0 +1,71 @@
+{
+  "consulta": "rc08_por_mes",
+  "params": {
+    "de": null,
+    "ate": null,
+    "rede": null,
+    "id_atividade": null
+  },
+  "linhas": [
+    {
+      "mes": "2026-03",
+      "rede": "instagram",
+      "posts": 2,
+      "visualizacoes": 1500,
+      "curtidas": 150,
+      "comentarios": 15,
+      "compartilhamentos": 10,
+      "engajamento": 175
+    },
+    {
+      "mes": "2026-03",
+      "rede": "youtube",
+      "posts": 1,
+      "visualizacoes": 2000,
+      "curtidas": 80,
+      "comentarios": 20,
+      "compartilhamentos": 10,
+      "engajamento": 110
+    },
+    {
+      "mes": "2026-04",
+      "rede": "linkedin",
+      "posts": 1,
+      "visualizacoes": 300,
+      "curtidas": 30,
+      "comentarios": 3,
+      "compartilhamentos": 2,
+      "engajamento": 35
+    },
+    {
+      "mes": "2026-05",
+      "rede": "instagram",
+      "posts": 1,
+      "visualizacoes": 0,
+      "curtidas": 0,
+      "comentarios": 0,
+      "compartilhamentos": 0,
+      "engajamento": 0
+    },
+    {
+      "mes": "2026-05",
+      "rede": "youtube",
+      "posts": 1,
+      "visualizacoes": 4000,
+      "curtidas": 200,
+      "comentarios": 40,
+      "compartilhamentos": 20,
+      "engajamento": 260
+    },
+    {
+      "mes": "2026-09",
+      "rede": "linkedin",
+      "posts": 1,
+      "visualizacoes": 600,
+      "curtidas": 60,
+      "comentarios": 6,
+      "compartilhamentos": 4,
+      "engajamento": 70
+    }
+  ]
+}

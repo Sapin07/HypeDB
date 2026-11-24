@@ -1,0 +1,62 @@
+{
+  "consulta": "rc05_participantes_evento",
+  "params": {
+    "id_atividade": 2,
+    "limit": 100,
+    "offset": 0
+  },
+  "linhas": [
+    {
+      "id_pessoa": 1,
+      "nome": "Ana Souza",
+      "email": "ana@exemplo.test",
+      "categoria": "membro",
+      "id_papel": 1,
+      "papel": "Participante",
+      "status": "concluido",
+      "presente": true,
+      "horas": 2.0,
+      "frequencia": 100.0,
+      "concluiu": true
+    },
+    {
+      "id_pessoa": 3,
+      "nome": "Carla Mendes",
+      "email": "carla@exemplo.test",
+      "categoria": "membro",
+      "id_papel": 1,
+      "papel": "Participante",
+      "status": "cancelado",
+      "presente": false,
+      "horas": 0.0,
+      "frequencia": 0.0,
+      "concluiu": false
+    },
+    {
+      "id_pessoa": 7,
+      "nome": "Gabriela Nunes",
+      "email": "gabriela@exemplo.test",
+      "categoria": "membro_e_colaborador",
+      "id_papel": 4,
+      "papel": "Palestrante",
+      "status": "concluido",
+      "presente": true,
+      "horas": 2.0,
+      "frequencia": 100.0,
+      "concluiu": true
+    },
+    {
+      "id_pessoa": 10,
+      "nome": "Julia Ramos",
+      "email": "julia@exemplo.test",
+      "categoria": "externo",
+      "id_papel": 1,
+      "papel": "Participante",
+      "status": "concluido",
+      "presente": true,
+      "horas": 2.0,
+      "frequencia": 100.0,
+      "concluiu": true
+    }
+  ]
+}

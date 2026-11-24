@@ -1,0 +1,64 @@
+{
+  "consulta": "rc05_eventos_recentes",
+  "params": {
+    "de": null,
+    "ate": null,
+    "status": null,
+    "limit": 20,
+    "offset": 0
+  },
+  "linhas": [
+    {
+      "id_atividade": 4,
+      "nome": "Meetup de IA",
+      "tipo_evento": "meetup",
+      "capacidade": 80,
+      "data_inicio": "2026-12-05",
+      "data_fim": null,
+      "status": "planejada",
+      "participantes": 0,
+      "membros": 0,
+      "colaboradores": 0,
+      "externos": 0
+    },
+    {
+      "id_atividade": 3,
+      "nome": "Hackathon Hype",
+      "tipo_evento": "hackathon",
+      "capacidade": 40,
+      "data_inicio": "2026-09-12",
+      "data_fim": "2026-09-13",
+      "status": "concluida",
+      "participantes": 5,
+      "membros": 4,
+      "colaboradores": 0,
+      "externos": 1
+    },
+    {
+      "id_atividade": 2,
+      "nome": "Palestra de Ciência de Dados",
+      "tipo_evento": "palestra",
+      "capacidade": 100,
+      "data_inicio": "2026-05-20",
+      "data_fim": "2026-05-20",
+      "status": "concluida",
+      "participantes": 3,
+      "membros": 2,
+      "colaboradores": 1,
+      "externos": 1
+    },
+    {
+      "id_atividade": 1,
+      "nome": "Workshop de Machine Learning",
+      "tipo_evento": "workshop",
+      "capacidade": 60,
+      "data_inicio": "2026-03-14",
+      "data_fim": "2026-03-14",
+      "status": "concluida",
+      "participantes": 5,
+      "membros": 3,
+      "colaboradores": 1,
+      "externos": 1
+    }
+  ]
+}

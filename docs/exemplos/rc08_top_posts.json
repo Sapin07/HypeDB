@@ -1,0 +1,86 @@
+{
+  "consulta": "rc08_top_posts",
+  "params": {
+    "de": null,
+    "ate": null,
+    "rede": null,
+    "id_atividade": null,
+    "limite": 5
+  },
+  "linhas": [
+    {
+      "id_post": 5,
+      "url": "https://youtube.exemplo.test/p5",
+      "rede": "youtube",
+      "data_publicacao": "2026-05-15",
+      "visualizacoes": 4000,
+      "curtidas": 200,
+      "comentarios": 40,
+      "compartilhamentos": 20,
+      "engajamento": 260,
+      "taxa_engajamento_pct": 6.5,
+      "atividades": [
+        "Palestra de Ciência de Dados"
+      ]
+    },
+    {
+      "id_post": 1,
+      "url": "https://instagram.exemplo.test/p1",
+      "rede": "instagram",
+      "data_publicacao": "2026-03-01",
+      "visualizacoes": 1000,
+      "curtidas": 100,
+      "comentarios": 10,
+      "compartilhamentos": 5,
+      "engajamento": 115,
+      "taxa_engajamento_pct": 11.5,
+      "atividades": [
+        "Workshop de Machine Learning"
+      ]
+    },
+    {
+      "id_post": 3,
+      "url": "https://youtube.exemplo.test/p3",
+      "rede": "youtube",
+      "data_publicacao": "2026-03-12",
+      "visualizacoes": 2000,
+      "curtidas": 80,
+      "comentarios": 20,
+      "compartilhamentos": 10,
+      "engajamento": 110,
+      "taxa_engajamento_pct": 5.5,
+      "atividades": [
+        "Workshop de Machine Learning"
+      ]
+    },
+    {
+      "id_post": 8,
+      "url": "https://linkedin.exemplo.test/p8",
+      "rede": "linkedin",
+      "data_publicacao": "2026-09-05",
+      "visualizacoes": 600,
+      "curtidas": 60,
+      "comentarios": 6,
+      "compartilhamentos": 4,
+      "engajamento": 70,
+      "taxa_engajamento_pct": 11.666666666666666,
+      "atividades": []
+    },
+    {
+      "id_post": 2,
+      "url": "https://instagram.exemplo.test/p2",
+      "rede": "instagram",
+      "data_publicacao": "2026-03-10",
+      "visualizacoes": 500,
+      "curtidas": 50,
+      "comentarios": 5,
+      "compartilhamentos": 5,
+      "engajamento": 60,
+      "taxa_engajamento_pct": 12.0,
+      "atividades": [
+        "Workshop de Machine Learning",
+        "Campanha de divulgação do Workshop"
+      ]
+    }
+  ]
+}

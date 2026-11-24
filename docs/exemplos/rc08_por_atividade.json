@@ -1,0 +1,71 @@
+{
+  "consulta": "rc08_por_atividade",
+  "params": {
+    "de": null,
+    "ate": null,
+    "rede": null,
+    "id_atividade": null
+  },
+  "linhas": [
+    {
+      "id_atividade": 1,
+      "nome": "Workshop de Machine Learning",
+      "subtipo": "EVENTO",
+      "posts": 3,
+      "visualizacoes": 3500,
+      "curtidas": 230,
+      "comentarios": 35,
+      "compartilhamentos": 20,
+      "engajamento": 285,
+      "taxa_engajamento_pct": 8.142857142857142
+    },
+    {
+      "id_atividade": 2,
+      "nome": "Palestra de Ciência de Dados",
+      "subtipo": "EVENTO",
+      "posts": 2,
+      "visualizacoes": 4000,
+      "curtidas": 200,
+      "comentarios": 40,
+      "compartilhamentos": 20,
+      "engajamento": 260,
+      "taxa_engajamento_pct": 6.5
+    },
+    {
+      "id_atividade": 7,
+      "nome": "Campanha de divulgação do Workshop",
+      "subtipo": "ATIVIDADE_SETOR",
+      "posts": 1,
+      "visualizacoes": 500,
+      "curtidas": 50,
+      "comentarios": 5,
+      "compartilhamentos": 5,
+      "engajamento": 60,
+      "taxa_engajamento_pct": 12.0
+    },
+    {
+      "id_atividade": 9,
+      "nome": "Introdução a Python 2026.1",
+      "subtipo": "OFERECIMENTO_AEX",
+      "posts": 1,
+      "visualizacoes": 300,
+      "curtidas": 30,
+      "comentarios": 3,
+      "compartilhamentos": 2,
+      "engajamento": 35,
+      "taxa_engajamento_pct": 11.666666666666666
+    },
+    {
+      "id_atividade": 3,
+      "nome": "Hackathon Hype",
+      "subtipo": "EVENTO",
+      "posts": 1,
+      "visualizacoes": 100,
+      "curtidas": 10,
+      "comentarios": 1,
+      "compartilhamentos": 1,
+      "engajamento": 12,
+      "taxa_engajamento_pct": 12.0
+    }
+  ]
+}
