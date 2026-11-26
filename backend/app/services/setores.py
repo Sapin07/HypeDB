@@ -1,8 +1,11 @@
 from datetime import date
+from typing import Literal
+
+from psycopg import AsyncConnection
 
 from app.models.setores import Cargo, Ocupa, Setor
 from app.services.crud import CrudService
-from psycopg import AsyncConnection
+from app.services.db import fetch_all
 
 
 class SetorService(CrudService[Setor]):
@@ -41,9 +44,104 @@ class OcupaService(CrudService[Ocupa]):
         )
 
     @staticmethod
+    async def atuacao_por_cargo(
+        conn: AsyncConnection,
+        *,
+        de: date | None = None,
+        ate: date | None = None,
+        id_setor: int | None = None,
+        id_cargo: int | None = None,
+        ordem: Literal["mais", "menos"] = "mais",
+        limite: int = 5,
+    ) -> list[dict]:
+        """Por setor e cargo, quem mais (ou menos) tempo ocupou o cargo no período (`dias_no_cargo`).
+        Sem `ate`, cargo aberto conta até hoje; `limite` é por setor e cargo."""
+        params = dict(de=de, ate=ate, id_setor=id_setor, id_cargo=id_cargo, ordem=ordem, limite=limite)
+        return await fetch_all(conn, _ATUACAO_POR_CARGO, params)
+
+    @staticmethod
     async def encerrar(
         conn: AsyncConnection, id_membro: int, id_setor: int, data_inicio: date, data_fim: date
     ) -> Ocupa | None:
         return await OcupaService.update(
             conn, {"data_fim": data_fim}, id_membro=id_membro, id_setor=id_setor, data_inicio=data_inicio
         )
+
+
+# SQL das consultas acima
+
+_ATUACAO_POR_CARGO = """
+WITH limites AS (
+    SELECT CAST(%(de)s AS date)                          AS de,
+           COALESCE(CAST(%(ate)s AS date), CURRENT_DATE) AS ate
+),
+
+trechos AS (
+    -- Cada período do ocupa, recortado pelo período pedido
+    SELECT o.id_membro,
+           o.id_setor,
+           o.id_cargo,
+           GREATEST(o.data_inicio, COALESCE(l.de, o.data_inicio)) AS inicio,
+           LEAST(COALESCE(o.data_fim, l.ate), l.ate)              AS fim
+    FROM ocupa o
+    CROSS JOIN limites l
+    WHERE (CAST(%(id_setor)s AS integer) IS NULL
+           OR o.id_setor = CAST(%(id_setor)s AS integer))
+      AND (CAST(%(id_cargo)s AS integer) IS NULL
+           OR o.id_cargo = CAST(%(id_cargo)s AS integer))
+),
+
+dias AS (
+    SELECT id_setor,
+           id_cargo,
+           id_membro,
+           SUM(fim - inicio + 1) AS dias_no_cargo
+    FROM trechos
+    WHERE fim >= inicio
+    GROUP BY id_setor, id_cargo, id_membro
+),
+
+com_chave AS (
+    -- chave maior significa "mais à frente" no sentido pedido
+    SELECT d.id_setor,
+           s.nome AS setor,
+           d.id_cargo,
+           c.nome AS cargo,
+           d.id_membro AS id_pessoa,
+           pe.nome,
+           d.dias_no_cargo,
+           CASE WHEN CAST(%(ordem)s AS text) = 'menos'
+                THEN -d.dias_no_cargo
+                ELSE d.dias_no_cargo
+           END AS chave
+    FROM dias d
+    JOIN setor s   ON s.id_setor = d.id_setor
+    JOIN cargo c   ON c.id_cargo = d.id_cargo
+    JOIN pessoa pe ON pe.id_pessoa = d.id_membro
+),
+
+ranking AS (
+    SELECT id_setor,
+           setor,
+           id_cargo,
+           cargo,
+           id_pessoa,
+           nome,
+           dias_no_cargo,
+           RANK()       OVER (PARTITION BY id_setor, id_cargo ORDER BY chave DESC)                  AS posicao,
+           ROW_NUMBER() OVER (PARTITION BY id_setor, id_cargo ORDER BY chave DESC, nome, id_pessoa) AS linha
+    FROM com_chave
+)
+
+SELECT id_setor,
+       setor,
+       id_cargo,
+       cargo,
+       posicao,
+       id_pessoa,
+       nome,
+       dias_no_cargo
+FROM ranking
+WHERE linha <= CAST(%(limite)s AS integer)
+ORDER BY id_setor, id_cargo, linha;
+"""

@@ -1,6 +1,8 @@
 from datetime import date
 from typing import Literal
 
+from psycopg import AsyncConnection
+
 from app.models.pessoa import (
     Area,
     Colaborador,
@@ -11,7 +13,7 @@ from app.models.pessoa import (
     StatusMembro,
 )
 from app.services.crud import CrudService
-from psycopg import AsyncConnection
+from app.services.db import fetch_all
 
 
 class PessoaService(CrudService[Pessoa]):
@@ -58,6 +60,23 @@ class PessoaService(CrudService[Pessoa]):
             limit=limit,
             offset=offset,
         )
+
+    @staticmethod
+    async def por_expertise(
+        conn: AsyncConnection,
+        *,
+        id_area: int | None = None,
+        id_expertise: int | None = None,
+        vinculo: Literal["membro", "colaborador"] | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[dict]:
+        """Membros e colaboradores com expertise da área (ou a expertise), nível decrescente.
+        Externos ficam de fora; ex-membro só aparece se ainda for colaborador."""
+        if id_area is None and id_expertise is None:
+            raise ValueError("informe id_area ou id_expertise")
+        params = dict(id_area=id_area, id_expertise=id_expertise, vinculo=vinculo, limit=limit, offset=offset)
+        return await fetch_all(conn, _POR_EXPERTISE, params)
 
 
 class MembroService(CrudService[Membro]):
@@ -116,3 +135,46 @@ class PessoaExpertiseService(CrudService[PessoaExpertise]):
         PessoaExpertise,
         ("id_pessoa", "id_expertise"),
     )
+
+
+# SQL das consultas acima
+
+_POR_EXPERTISE = """
+SELECT pe.id_pessoa,
+       pe.nome,
+       CASE WHEN vm.eh_membro AND vc.eh_colaborador THEN 'membro_e_colaborador'
+            WHEN vm.eh_membro                       THEN 'membro'
+            ELSE 'colaborador'
+       END          AS categoria,
+       ex.id_expertise,
+       ex.nome      AS expertise,
+       ar.id_area,
+       ar.nome      AS area,
+       px.nivel
+FROM pessoa_expertise px
+JOIN expertise ex ON ex.id_expertise = px.id_expertise
+JOIN area ar      ON ar.id_area = ex.id_area
+JOIN pessoa pe    ON pe.id_pessoa = px.id_pessoa
+CROSS JOIN LATERAL (
+    -- Membro atual (ex-membro não conta) e colaborador, calculados uma vez por pessoa
+    SELECT EXISTS (SELECT 1
+                   FROM membro m
+                   WHERE m.id_pessoa = pe.id_pessoa
+                     AND m.status <> 'ex-membro') AS eh_membro
+) vm
+CROSS JOIN LATERAL (
+    SELECT EXISTS (SELECT 1
+                   FROM colaborador c
+                   WHERE c.id_pessoa = pe.id_pessoa) AS eh_colaborador
+) vc
+WHERE (vm.eh_membro OR vc.eh_colaborador)
+  AND (CAST(%(id_area)s AS integer) IS NULL
+       OR ex.id_area = CAST(%(id_area)s AS integer))
+  AND (CAST(%(id_expertise)s AS integer) IS NULL
+       OR ex.id_expertise = CAST(%(id_expertise)s AS integer))
+  AND (CAST(%(vinculo)s AS text) IS NULL
+       OR (CAST(%(vinculo)s AS text) = 'membro' AND vm.eh_membro)
+       OR (CAST(%(vinculo)s AS text) = 'colaborador' AND vc.eh_colaborador))
+ORDER BY px.nivel DESC NULLS LAST, pe.nome, pe.id_pessoa, ex.id_expertise
+LIMIT CAST(%(limit)s AS integer) OFFSET CAST(%(offset)s AS integer);
+"""

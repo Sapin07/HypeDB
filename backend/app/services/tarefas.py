@@ -1,8 +1,9 @@
 from datetime import date
 
+from psycopg import AsyncConnection
+
 from app.models.tarefas import StatusTarefa, Tarefa
 from app.services.crud import CrudService
-from psycopg import AsyncConnection
 
 
 class TarefaService(CrudService[Tarefa]):
