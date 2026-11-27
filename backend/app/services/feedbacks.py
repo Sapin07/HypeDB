@@ -1,9 +1,10 @@
 from datetime import date
 
+from psycopg import AsyncConnection
+
 from app.models.feedbacks import Feedback
 from app.services.crud import CrudService, periodo
 from app.services.db import fetch_one
-from psycopg import AsyncConnection
 
 
 class FeedbackService(CrudService[Feedback]):

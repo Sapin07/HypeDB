@@ -27,3 +27,23 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Python
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Environment files (only .env.example is tracked)
+.env.*
+!.env.example
+
+# TypeScript
+*.tsbuildinfo
+
+# Windows / OneDrive
+Thumbs.db
+desktop.ini

@@ -44,6 +44,11 @@ def db():
     run([str(PY), "-m", "app.scripts.init_db", *sys.argv[2:]], cwd=BACK)
 
 
+def seed():
+    """Popula o banco com dados fictícios (rode depois de `db --reset`)."""
+    run([str(PY), "-m", "app.scripts.seed"], cwd=BACK)
+
+
 def dev():
     """Sobe back e front juntos. Ctrl+C encerra os dois."""
     procs = [
@@ -61,7 +66,7 @@ def dev():
                 p.terminate()
 
 
-TASKS = {"setup": setup, "db": db, "dev": dev, "back": back, "front": front}
+TASKS = {"setup": setup, "db": db, "seed": seed, "dev": dev, "back": back, "front": front}
 
 if __name__ == "__main__":
     nome = sys.argv[1] if len(sys.argv) > 1 else None

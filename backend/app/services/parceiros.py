@@ -1,10 +1,11 @@
 from datetime import date
 from decimal import Decimal
 
+from psycopg import AsyncConnection
+
 from app.models.parceiros import Lancamento, Parceiro, ParceiroAtividade, TipoLancamento
 from app.services.crud import CrudService, periodo, where
 from app.services.db import fetch_one
-from psycopg import AsyncConnection
 
 
 class ParceiroService(CrudService[Parceiro]):
