@@ -1,0 +1,29 @@
+.atividade-detalhe {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.atividade-detalhe p {
+    margin: 0;
+}
+
+.atividade-detalhe h3 {
+    margin: 12px 0 0;
+    font-size: 14px;
+}
+
+.atividade-detalhe .stat-tiles {
+    margin-bottom: 0;
+}
+
+.atividade-cabecalho {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.atividade-detalhe .table-wrap {
+    box-shadow: none;
+}

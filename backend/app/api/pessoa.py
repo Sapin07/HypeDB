@@ -40,15 +40,17 @@ router = APIRouter(tags=["pessoas"])
 async def buscar_pessoas(
     conn: Conn,
     q: str | None = None,
-    tipo: Literal["membro", "colaborador"] | None = None,
+    tipo: Literal["membro", "colaborador", "externo"] | None = None,
     status: StatusMembro | None = None,
     cidade: str | None = None,
     id_expertise: int | None = None,
+    sem_membros_atuais: bool = False,
     limit: int = 100,
     offset: int = 0,
 ) -> list[Pessoa]:
     return await PessoaService.search(
-        conn, q=q, tipo=tipo, status=status, cidade=cidade, id_expertise=id_expertise, limit=limit, offset=offset
+        conn, q=q, tipo=tipo, status=status, cidade=cidade, id_expertise=id_expertise,
+        sem_membros_atuais=sem_membros_atuais, limit=limit, offset=offset,
     )
 
 
@@ -103,6 +105,22 @@ async def remover_expertise_pessoa(conn: Conn, id_pessoa: int, id_expertise: int
 
 
 # Membro
+
+@router.get("/membros/quadro")
+async def quadro_membros(
+    conn: Conn,
+    id_setor: int | None = None,
+    id_cargo: int | None = None,
+    status: StatusMembro | None = None,
+    q: str | None = None,
+    limit: int = 200,
+    offset: int = 0,
+) -> list[dict]:
+    """Membros com setores/cargos atuais. Declarada antes de /membros/{id_pessoa}."""
+    return await MembroService.quadro(
+        conn, id_setor=id_setor, id_cargo=id_cargo, status=status, q=q, limit=limit, offset=offset
+    )
+
 
 @router.get("/membros")
 async def listar_membros(

@@ -78,13 +78,13 @@ class ParticipacaoService(CrudService[Participacao]):
         return await fetch_all(conn, _ATUACAO_POR_PAPEL, params)
 
     @staticmethod
-    async def participantes_evento(
+    async def participantes_atividade(
         conn: AsyncConnection, id_atividade: int, *, limit: int = 100, offset: int = 0
     ) -> list[dict]:
-        """Participações do evento (todos os status) com a categoria da pessoa:
-        membro, colaborador, membro_e_colaborador ou externo. Vazio se não for evento."""
+        """Participações da atividade (todos os status), com papel e categoria da pessoa:
+        membro, colaborador, membro_e_colaborador ou externo."""
         params = dict(id_atividade=id_atividade, limit=limit, offset=offset)
-        return await fetch_all(conn, _PARTICIPANTES_EVENTO, params)
+        return await fetch_all(conn, _PARTICIPANTES_ATIVIDADE, params)
 
 
 class CertificadoService(CrudService[Certificado]):
@@ -374,7 +374,7 @@ WHERE linha <= CAST(%(limite)s AS integer)
 ORDER BY id_papel, linha;
 """
 
-_PARTICIPANTES_EVENTO = """
+_PARTICIPANTES_ATIVIDADE = """
 SELECT pe.id_pessoa,
        pe.nome,
        pe.email,
@@ -391,7 +391,6 @@ SELECT pe.id_pessoa,
        CAST(p.frequencia AS double precision)  AS frequencia,
        p.concluiu
 FROM participacao p
-JOIN evento e         ON e.id_atividade = p.id_atividade
 JOIN pessoa pe        ON pe.id_pessoa = p.id_pessoa
 JOIN papel pa         ON pa.id_papel = p.id_papel
 LEFT JOIN membro m    ON m.id_pessoa = pe.id_pessoa

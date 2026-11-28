@@ -39,9 +39,10 @@ async def impacto_aex(
 
 # Participações
 
-@router.get("/participantes-evento/{id_atividade}")
-async def participantes_evento(conn: Conn, id_atividade: int, limit: int = 100, offset: int = 0) -> list[dict]:
-    return await ParticipacaoService.participantes_evento(conn, id_atividade, limit=limit, offset=offset)
+@router.get("/participantes-atividade/{id_atividade}")
+async def participantes_atividade(conn: Conn, id_atividade: int, limit: int = 100, offset: int = 0) -> list[dict]:
+    """Todas as participações da atividade (qualquer subtipo), com papel e categoria da pessoa."""
+    return await ParticipacaoService.participantes_atividade(conn, id_atividade, limit=limit, offset=offset)
 
 
 @router.get("/historico-pessoa/{id_pessoa}")

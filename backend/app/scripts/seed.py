@@ -1,4 +1,5 @@
 import random
+import unicodedata
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from typing import NamedTuple
@@ -22,10 +23,10 @@ CARGOS = ["Diretor", "Supervisor", "Membro"]
 SETORES_OPERACIONAIS = ["Criação", "Acadêmico", "Eventos", "Gestão de Pessoas"]
 SETORES = {
     "Criação": "Identidade visual, posts e materiais de divulgação",
-    "Acadêmico": "Projetos de estudo, artigos e cursos",
-    "Eventos": "Organização de workshops, palestras e hackathons",
+    "Acadêmico": "Projetos de estudo em dados e IA, artigos e cursos",
+    "Eventos": "Organização de workshops, palestras e datathons",
     "Gestão de Pessoas": "Processo seletivo, integração e acompanhamento dos membros",
-    "Diretoria": "Diretores de todos os setores",
+    "Diretoria": "Diretoria geral do Hype",
     "AEX": "Coordenação das atividades de extensão (só diretores)",
 }
 PAPEIS = {
@@ -36,25 +37,47 @@ PAPEIS = {
     "ParticipanteAEX": "Equipe que constrói e ministra a AEX",
     "Palestrante": "Apresenta conteúdo",
 }
+# O Hype é um grupo de extensão em Dados e IA: áreas, requisitos e temas giram em torno disso
 AREAS = {
-    "Desenvolvimento Web": ["React", "Vue.js", "Node.js", "FastAPI", "Django", "HTML e CSS", "TypeScript"],
-    "Dados e IA": ["Pandas", "Machine Learning", "Deep Learning", "Visualização de Dados", "Estatística", "SQL", "NLP"],
-    "Infraestrutura e DevOps": ["Docker", "Kubernetes", "Linux", "CI/CD", "AWS", "Redes de Computadores", "Terraform"],
-    "Design e UX": ["Figma", "UX Research", "Prototipação", "Acessibilidade", "Design System", "UI Design"],
-    "Segurança": ["Pentest", "Criptografia", "Segurança Web", "Forense Digital", "Hardening"],
-    "Engenharia de Software": ["Testes Automatizados", "Arquitetura de Software", "Git", "Scrum", "Clean Code", "APIs REST",
-                               "Modelagem de Banco de Dados", "Java"],
+    "Ciência de Dados": ["Pandas", "Análise Exploratória", "Estatística Aplicada", "Séries Temporais", "Web Scraping"],
+    "Machine Learning": ["Scikit-learn", "Modelos de Regressão", "Classificação", "Clustering", "Feature Engineering",
+                         "XGBoost"],
+    "Deep Learning": ["PyTorch", "TensorFlow", "Redes Convolucionais", "Transformers", "Visão Computacional"],
+    "IA Generativa e NLP": ["LLMs", "Engenharia de Prompt", "RAG", "Processamento de Linguagem Natural", "Fine-tuning"],
+    "Engenharia de Dados": ["SQL", "PostgreSQL", "Spark", "Airflow", "Pipelines ETL", "Data Warehouse"],
+    "Visualização e BI": ["Power BI", "Matplotlib e Seaborn", "Dashboards", "Storytelling com Dados"],
+    "MLOps e Cloud": ["Docker", "MLflow", "AWS", "Git", "APIs com FastAPI"],
 }
-REQUISITOS = ["Python", "SQL", "PostgreSQL", "JavaScript", "TypeScript", "React", "Node.js", "Git", "Docker", "Linux",
-              "HTML e CSS", "Pandas", "Machine Learning", "Estatística", "Figma", "Excel", "Power BI", "Java", "C", "C++",
-              "Redes de Computadores", "Segurança da Informação", "APIs REST", "FastAPI", "Django", "Testes Automatizados",
-              "AWS", "Kubernetes", "Scrum", "Kanban", "LaTeX", "Escrita Científica", "Inglês Técnico",
-              "Lógica de Programação", "Estruturas de Dados", "Algoritmos", "Matemática Discreta", "UX Research",
-              "Acessibilidade Web", "Visualização de Dados"]
-TEMAS = ["Python", "Ciência de Dados", "React", "Git e GitHub", "Docker", "Machine Learning", "Segurança Web",
-         "Carreira em TI", "UX Design", "Banco de Dados", "APIs REST", "Cloud", "Linux", "Algoritmos", "IA Generativa"]
+REQUISITOS = ["Python", "SQL", "Pandas", "NumPy", "Estatística", "Álgebra Linear", "Probabilidade", "Scikit-learn",
+              "Machine Learning", "Git", "Jupyter", "Matplotlib", "Lógica de Programação", "Inglês Técnico",
+              "Visualização de Dados", "Deep Learning", "PyTorch", "NLP", "LLMs", "Power BI",
+              "TensorFlow", "Visão Computacional", "Engenharia de Prompt", "Spark", "Airflow", "Docker", "Linux",
+              "PostgreSQL", "APIs REST", "FastAPI", "Web Scraping", "Séries Temporais", "Cálculo", "Excel",
+              "Escrita Científica", "LaTeX", "Ética em IA", "LGPD", "Computação em Nuvem", "Kaggle"]
+TIPOS_EVENTO = ["Workshop", "Palestra", "Datathon", "Meetup", "Minicurso"]
+TEMAS = ["Python para Dados", "Pandas", "Machine Learning", "Deep Learning", "IA Generativa", "LLMs",
+         "Visão Computacional", "NLP", "Estatística", "SQL para Análise de Dados", "Visualização de Dados",
+         "Engenharia de Dados", "MLOps", "Ética em IA", "Séries Temporais", "Kaggle", "Carreira em Dados"]
+PROJETOS = ["Classificador de notícias falsas", "Previsão de demanda do bandejão", "Chatbot de dúvidas acadêmicas",
+            "Análise de evasão na graduação", "Dashboard de mobilidade urbana", "Detecção de doenças em folhas",
+            "Análise de sentimentos em redes sociais", "Recomendador de disciplinas optativas",
+            "Previsão da qualidade do ar", "Benchmark de LLMs em português", "Transcrição automática de aulas",
+            "Detecção de fraudes em transações", "Segmentação de clientes do comércio local",
+            "Painel de dados abertos da saúde", "Previsão de enchentes com séries temporais",
+            "Reconhecimento de Libras por vídeo", "Resumo automático de artigos científicos",
+            "Análise de preços de aluguel", "Mapa de calor de acidentes de trânsito", "RAG sobre o regimento da USP"]
+ATIVIDADES_SETOR = [("Treinamento", "Treinamento de {tema} para novos membros"),
+                    ("Treinamento", "Estudo dirigido de {tema}"),
+                    ("Planejamento", "Planejamento do semestre"),
+                    ("Planejamento", "Planejamento do próximo Datathon"),
+                    ("Revisão", "Revisão dos projetos em andamento"),
+                    ("Dinâmica", "Dinâmica de integração")]
+TAREFAS = ["Levantar referências", "Coletar dataset", "Limpar e tratar dados", "Análise exploratória",
+           "Treinar modelo baseline", "Avaliar métricas", "Escrever seção do artigo", "Montar dashboard",
+           "Preparar apresentação", "Revisar código"]
 AEXS = [("Introdução à Programação com Python", "IPP"), ("Ciência de Dados para Iniciantes", "CDI"),
-        ("Desenvolvimento Web do Zero", "DWEB"), ("Inclusão Digital", "INDI"), ("Lógica para o Ensino Médio", "LEM")]
+        ("Inteligência Artificial para Todos", "IAT"), ("Letramento em Dados", "LED"),
+        ("Machine Learning na Prática", "MLP")]
 COMENTARIOS = ["Muito bom, aprendi bastante.", "Conteúdo ótimo, mas o ritmo foi rápido.", "Faltou mais prática.",
                "Excelente didática dos tutores.", "Gostaria de mais exemplos.", "Não consegui acompanhar.",
                "Material muito bem organizado.", "Poderia ter mais aulas.", None]
@@ -159,13 +182,22 @@ def criar_processos_seletivos(cur) -> list[Processo]:
 
 # ===================================================================== pessoas
 
+def sem_acento(texto: str) -> str:
+    return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
+
+# tava me irritando pq tava cheio de Ana Araujo e tava ruim de validar ai eu fiz isso de odio, nao fecho com Ana Araujo
+def nomes_unicos(n: int) -> list[str]:
+    """n nomes completos distintos (nome + dois sobrenomes diferentes), em ordem aleatória"""
+    combinacoes = [f"{nome} {s1} {s2}" for nome in NOMES for s1 in SOBRENOMES for s2 in SOBRENOMES if s1 != s2]
+    return R.sample(combinacoes, n)
+
+
 def criar_pessoas(cur) -> list[int]:
     pessoas = []
-    for i in range(TOTAL_PESSOAS):
-        nome = f"{NOMES[i % 30]} {SOBRENOMES[(i * 7) % 20]} {SOBRENOMES[(i * 3 + 5) % 20]}"
+    for i, nome in enumerate(nomes_unicos(TOTAL_PESSOAS)):
         pessoas.append(inserir(cur, "pessoa", {
             "nome": nome,
-            "email": f"{nome.split()[0].lower()}.{i}@exemplo.com",
+            "email": f"{sem_acento(nome.split()[0].lower())}.{i}@exemplo.com",
             "telefone": f"(11) 9{R.randint(1000, 9999)}-{R.randint(1000, 9999)}",
             "data_nascimento": data_aleatoria(date(1985, 1, 1), date(2007, 12, 31)),
             "escolaridade": R.choice(["Ensino Médio", "Graduação em andamento", "Graduação", "Mestrado", "Doutorado"]),
@@ -219,26 +251,59 @@ def atribuir_expertises(cur, pessoas: list[int], expertises: list[int]) -> None:
 
 # ===================================================================== cargos ocupados (ocupa)
 
-def criar_mandatos_de_diretor(cur, veteranos: list[int], setor: dict, cargo: dict) -> None:
-    for ano in range(2023, 2027):
-        inicio, fim = date(ano, 1, 1), date(ano, 12, 31)
-        ano_atual = ano == 2026
-        diretores_do_ano = R.sample(veteranos[:16], len(SETORES_OPERACIONAIS))
-        for k, (nome_setor, id_membro) in enumerate(zip(SETORES_OPERACIONAIS, diretores_do_ano)):
-            mandato = {"id_membro": id_membro, "id_cargo": cargo["Diretor"], "data_inicio": inicio}
-            inserir(cur, "ocupa", {**mandato, "id_setor": setor[nome_setor], "data_fim": None if ano_atual else fim})
-            inserir(cur, "ocupa", {**mandato, "id_setor": setor["Diretoria"],
-                                   "data_fim": None if ano_atual and k == 0 else fim})
-        inserir(cur, "ocupa", {"id_membro": veteranos[16 + ano - 2023], "id_setor": setor["AEX"],
-                               "id_cargo": cargo["Diretor"], "data_inicio": inicio, "data_fim": None if ano_atual else fim})
+ANO_ATUAL = 2026
 
 
-def alocar_membros_em_setores(cur, membros: list[Membro], setor: dict, cargo: dict) -> None:
-    """Cada membro não veterano fica num setor operacional, do ingresso até a saída (~20% supervisores)."""
+def gravar_trechos(cur, id_membro: int, trechos: list[tuple[str, str, date, date | None]], setor: dict, cargo: dict):
+    """Grava (setor, cargo, início, fim) em ordem, juntando trechos seguidos no mesmo setor e cargo."""
+    juntos: list[list] = []
+    for s, c, ini, fim in trechos:
+        if juntos and juntos[-1][:2] == [s, c] and juntos[-1][3] == ini - timedelta(days=1):
+            juntos[-1][3] = fim
+        else:
+            juntos.append([s, c, ini, fim])
+    for s, c, ini, fim in juntos:
+        inserir(cur, "ocupa", {"id_membro": id_membro, "id_setor": setor[s], "id_cargo": cargo[c],
+                               "data_inicio": ini, "data_fim": fim})
+
+
+def criar_ocupacoes(cur, membros: list[Membro], setor: dict, cargo: dict) -> None:
+    """Todo membro ocupa algum setor do ingresso até a saída (ativos e inativos têm cargo em aberto).
+
+    Veteranos: de 2023 a 2026 sorteia por ano um diretor geral (só ele ocupa a Diretoria), um diretor por
+    setor operacional e um diretor de AEX, cada um com um cargo só; no ano em que não dirige, o veterano
+    volta ao seu setor de origem (~30% como supervisores).
+    Demais: um setor operacional (~20% supervisores); ~25% mudam de setor uma vez no meio do caminho.
+    """
+    veteranos = membros[:len(VETERANOS)]
+    origem = {m.id: R.choice(SETORES_OPERACIONAIS) for m in veteranos}
+    cargo_base = {m.id: "Supervisor" if R.random() < 0.3 else "Membro" for m in veteranos}
+    trechos: dict[int, list] = {m.id: [(origem[m.id], "Membro", m.entrada, date(2022, 12, 31))] for m in veteranos}
+
+    for ano in range(2023, ANO_ATUAL + 1):
+        inicio, fim = date(ano, 1, 1), (None if ano == ANO_ATUAL else date(ano, 12, 31))
+        sorteados = R.sample(veteranos[:16], len(SETORES_OPERACIONAIS) + 1)
+        diretores = {m.id: nome for nome, m in zip(["Diretoria", *SETORES_OPERACIONAIS], sorteados)}
+        diretores[veteranos[16 + ano - 2023].id] = "AEX"
+        for m in veteranos:
+            if m.id in diretores:
+                trechos[m.id].append((diretores[m.id], "Diretor", inicio, fim))
+            else:
+                trechos[m.id].append((origem[m.id], cargo_base[m.id], inicio, fim))
+    for m in veteranos:
+        gravar_trechos(cur, m.id, trechos[m.id], setor, cargo)
+
     for m in membros[len(VETERANOS):]:
-        inserir(cur, "ocupa", {"id_membro": m.id, "id_setor": setor[R.choice(SETORES_OPERACIONAIS)],
-                               "id_cargo": cargo["Supervisor" if R.random() < 0.2 else "Membro"],
-                               "data_inicio": m.entrada, "data_fim": m.saida})
+        s1 = R.choice(SETORES_OPERACIONAIS)
+        c = "Supervisor" if R.random() < 0.2 else "Membro"
+        fim = m.saida or HOJE
+        if R.random() < 0.25 and (fim - m.entrada).days > 240:
+            troca = data_aleatoria(m.entrada + timedelta(days=120), fim - timedelta(days=60))
+            s2 = R.choice([s for s in SETORES_OPERACIONAIS if s != s1])
+            gravar_trechos(cur, m.id, [(s1, c, m.entrada, troca - timedelta(days=1)), (s2, c, troca, m.saida)],
+                           setor, cargo)
+        else:
+            gravar_trechos(cur, m.id, [(s1, c, m.entrada, m.saida)], setor, cargo)
 
 
 # ===================================================================== atividades
@@ -251,10 +316,15 @@ def status_pela_data(inicio: date, fim: date) -> str:
     return "em_andamento" if inicio <= HOJE else "planejada"
 
 
+JANELA_PADRAO = (date(2023, 2, 1), date(2027, 2, 28))
+# Para a demo sempre ter atividades abertas ao público: as últimas de cada tipo caem perto de hoje
+JANELA_PROXIMA = (HOJE - timedelta(days=15), HOJE + timedelta(days=75))
+
+
 def criar_atividade(cur, subtipo: str, nome: str, duracao_dias: tuple[int, int], tabela_subclasse: str,
-                    dados_subclasse) -> Atividade:
+                    dados_subclasse, janela: tuple[date, date] = JANELA_PADRAO) -> Atividade:
     """Insere atividade + subclasse (RN03). `dados_subclasse(inicio)` monta as colunas da subclasse."""
-    inicio = data_aleatoria(date(2023, 2, 1), date(2027, 2, 28))
+    inicio = data_aleatoria(*janela)
     fim = inicio + timedelta(days=R.randint(*duracao_dias))
     status = status_pela_data(inicio, fim)
     id_atividade = inserir(cur, "atividade", {
@@ -267,28 +337,32 @@ def criar_atividade(cur, subtipo: str, nome: str, duracao_dias: tuple[int, int],
 def criar_atividades(cur, setor: dict, chamadas: dict, aex_ids: list[int]) -> list[Atividade]:
     """40 de cada subtipo: evento, reunião, atividade de setor, projeto e oferecimento de AEX."""
     atividades = []
+    eventos = R.sample([(t, tema) for t in TIPOS_EVENTO for tema in TEMAS], 40)  # sem repetir nome
     for i in range(40):
-        tipo_evento = R.choice(["Workshop", "Palestra", "Hackathon", "Meetup", "Minicurso"])
+        tipo_evento, tema = eventos[i]
         atividades.append(criar_atividade(
-            cur, "EVENTO", f"{tipo_evento} de {R.choice(TEMAS)}", (0, 2), "evento",
-            lambda _: {"tipo_evento": tipo_evento, "capacidade": R.choice([30, 50, 80, 120, 200])}))
+            cur, "EVENTO", f"{tipo_evento} de {tema}", (0, 2), "evento",
+            lambda _: {"tipo_evento": tipo_evento, "capacidade": R.choice([30, 50, 80, 120, 200])},
+            JANELA_PROXIMA if i >= 34 else JANELA_PADRAO))
 
-        id_setor = R.choice([None, *[setor[s] for s in SETORES_OPERACIONAIS]])  # None = Reunião Geral
+        nome_setor = R.choice([None, *SETORES_OPERACIONAIS])  # None = Reunião Geral
+        id_setor = setor[nome_setor] if nome_setor else None
         atividades.append(criar_atividade(
-            cur, "REUNIAO", "Reunião Geral" if id_setor is None else f"Reunião de setor #{i + 1}", (0, 0), "reuniao",
+            cur, "REUNIAO", f"Reunião do setor {nome_setor}" if nome_setor else "Reunião Geral", (0, 0), "reuniao",
             lambda _: {"pauta": R.choice(["Planejamento do semestre", "Retrospectiva", "Alinhamento de projetos",
                                           "Orçamento", "Próximos eventos"]),
                        "link_ata": f"https://docs.exemplo.com/ata/{i}", "id_setor": id_setor}))
 
+        tipo_interna, nome_interna = R.choice(ATIVIDADES_SETOR)
+        setor_interna = R.choice(SETORES_OPERACIONAIS)
         atividades.append(criar_atividade(
-            cur, "ATIVIDADE_SETOR", f"{R.choice(['Planejamento', 'Treinamento', 'Revisão', 'Dinâmica'])} interno #{i + 1}",
+            cur, "ATIVIDADE_SETOR", f"{nome_interna.format(tema=R.choice(TEMAS))} · {setor_interna}",
             (0, 30), "atividade_setor",
-            lambda _: {"tipo": R.choice(["Planejamento", "Treinamento", "Revisão", "Dinâmica"]),
-                       "id_setor": setor[R.choice(SETORES_OPERACIONAIS)]}))
+            lambda _: {"tipo": tipo_interna, "id_setor": setor[setor_interna]}))
 
         min_membros = R.randint(2, 4)
         projeto = criar_atividade(
-            cur, "PROJETO", f"Projeto de {R.choice(TEMAS)} #{i + 1}", (60, 180), "projeto_area_estudos",
+            cur, "PROJETO", PROJETOS[i % 20] + (" (fase 2)" if i >= 20 else ""), (60, 180), "projeto_area_estudos",
             lambda inicio: {"min_membros": min_membros, "max_membros": min_membros + R.randint(2, 4),
                             "id_chamada": chamadas.get(semestre(inicio))})
         for tipo in R.sample(["artigo", "documentacao", "pratico", "evento"], R.randint(1, 2)):
@@ -299,7 +373,8 @@ def criar_atividades(cur, setor: dict, chamadas: dict, aex_ids: list[int]) -> li
         atividades.append(criar_atividade(
             cur, "OFERECIMENTO_AEX", f"{sigla} - {nome_ae}", (30, 120), "oferecimento_aex",
             lambda inicio: {"periodo": semestre(inicio), "vagas": R.choice([20, 30, 40, 60]),
-                            "carga_horaria": Decimal(R.choice([20, 30, 40, 60])), "id_ae": aex_ids[i % len(AEXS)]}))
+                            "carga_horaria": Decimal(R.choice([20, 30, 40, 60])), "id_ae": aex_ids[i % len(AEXS)]},
+            JANELA_PROXIMA if i >= 36 else JANELA_PADRAO))
     return atividades
 
 
@@ -454,8 +529,7 @@ def criar_tarefas(cur, atividades: list[Atividade], equipes: dict[int, list[int]
             inserir(cur, "tarefa", {
                 "id_atividade": projeto.id,
                 "id_membro": R.choice(equipe) if equipe and R.random() > 0.1 else None,
-                "titulo": R.choice(["Levantar referências", "Escrever seção", "Implementar protótipo", "Revisar texto",
-                                    "Preparar apresentação", "Testar entrega", "Montar slides"]) + f" #{k + 1}",
+                "titulo": R.choice(TAREFAS),
                 "prazo": prazo, "status": status,
                 "data_conclusao": min(data_aleatoria(projeto.inicio, prazo + timedelta(days=10)), HOJE) if feita else None,
             })
@@ -486,7 +560,7 @@ def criar_parceiros(cur, atividades: list[Atividade]) -> list[int]:
     """40 parceiros ligados a eventos e AEX. Devolve os ids dos patrocinadores."""
     abertas_ao_publico = [a for a in atividades if a.subtipo in ("EVENTO", "OFERECIMENTO_AEX")]
     prefixos = ["Nexo", "Alfa", "Vetor", "Órbita", "Pixel", "Quantum", "Atlas", "Lumen", "Delta", "Kairos"]
-    sufixos = ["Tecnologia", "Labs", "Sistemas", "Educação"]
+    sufixos = ["Analytics", "Data Labs", "IA", "Educação"]
     patrocinadores = []
     for i in range(40):
         tipo = ["patrocinador", "apoiador", "instituição parceira", "fornecedor"][i % 4]
@@ -555,8 +629,7 @@ def popular_banco(cur) -> None:
     externos = [pessoas[i] for i in EXTERNOS]
     atribuir_expertises(cur, pessoas, expertises)
 
-    criar_mandatos_de_diretor(cur, [pessoas[i] for i in VETERANOS], setor, cargo)
-    alocar_membros_em_setores(cur, membros, setor, cargo)
+    criar_ocupacoes(cur, membros, setor, cargo)
 
     atividades = criar_atividades(cur, setor, chamadas, aex_ids)
     inscricoes = Inscricoes(cur, papel)

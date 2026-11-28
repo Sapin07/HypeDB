@@ -21,6 +21,7 @@ export interface LancamentoIn {
   id_parceiro?: number | null
   tipo: TipoLancamento
   valor: Decimal | number
+  data: ISODate
   categoria?: string | null
   descricao?: string | null
 }

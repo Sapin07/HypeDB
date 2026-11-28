@@ -1,0 +1,25 @@
+.app-layout {
+    display: grid;
+    grid-template-columns: 232px 1fr;
+    min-height: 100vh;
+}
+
+.app-conteudo {
+    min-width: 0;
+    padding: 24px 32px 48px;
+}
+
+@media (max-width: 760px) {
+    .app-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        position: static;
+        height: auto;
+    }
+
+    .app-conteudo {
+        padding: 16px;
+    }
+}

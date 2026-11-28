@@ -1,7 +1,7 @@
 import type { ISODate, Paginacao } from '../interfaces/comum'
 import type {
   Area, AreaIn, Colaborador, ColaboradorIn, Expertise, ExpertiseIn, Membro, MembroIn,
-  Pessoa, PessoaExpertise, PessoaExpertiseIn, PessoaIn, StatusMembro, VinculoPessoa,
+  MembroQuadro, Pessoa, PessoaExpertise, PessoaExpertiseIn, PessoaIn, StatusMembro, VinculoPessoa,
 } from '../interfaces/pessoa'
 import { http } from './api'
 
@@ -10,10 +10,11 @@ import { http } from './api'
 export const buscarPessoas = (
   f: {
     q?: string // nome ou email
-    tipo?: VinculoPessoa
+    tipo?: VinculoPessoa | 'externo' // externo = nem membro nem colaborador
     status?: StatusMembro // implica membro
     cidade?: string
     id_expertise?: number
+    sem_membros_atuais?: boolean // tira quem é membro hoje (ex-membro continua)
   } & Paginacao = {},
 ) => http<Pessoa[]>('GET', '/pessoas', { query: f })
 
@@ -34,6 +35,11 @@ export const removerExpertisePessoa = (idPessoa: number, idExpertise: number) =>
   http<void>('DELETE', `/pessoas/${idPessoa}/expertises/${idExpertise}`)
 
 // Membro
+
+/** Membros com os setores/cargos que ocupam hoje; id_setor/id_cargo filtram quem ocupa agora. */
+export const quadroMembros = (
+  f: { id_setor?: number; id_cargo?: number; status?: StatusMembro; q?: string } & Paginacao = {},
+) => http<MembroQuadro[]>('GET', '/membros/quadro', { query: f })
 
 export const listarMembros = (f: { status?: StatusMembro } & Paginacao = {}) =>
   http<Membro[]>('GET', '/membros', { query: f })

@@ -1,0 +1,9 @@
+.setor-logo {
+    flex: none;
+    border-radius: 22%;
+    vertical-align: middle;
+}
+
+.pilula .setor-logo {
+    margin: -2px 4px 0 -4px;
+}

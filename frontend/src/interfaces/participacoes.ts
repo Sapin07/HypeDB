@@ -58,7 +58,7 @@ export interface AtuacaoPorPapel {
   horas: number
 }
 
-export interface ParticipanteEvento {
+export interface ParticipanteAtividade {
   id_pessoa: number
   nome: string
   email: string | null

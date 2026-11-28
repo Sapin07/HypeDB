@@ -4,7 +4,7 @@ import type { MediaNota } from '../interfaces/feedbacks'
 import type { Saldo } from '../interfaces/parceiros'
 import type {
   AtuacaoPorPapel, CriterioMenos, HistoricoPessoa, MaisParticipativos, MenosParticipativos, MetricaRanking,
-  OrdemRanking, ParticipanteEvento,
+  OrdemRanking, ParticipanteAtividade,
 } from '../interfaces/participacoes'
 import type { PessoaPorExpertise, VinculoPessoa } from '../interfaces/pessoa'
 import type { MetricasPorAtividade, MetricasPorMes, MetricasPorRede, TopPost } from '../interfaces/posts'
@@ -26,8 +26,9 @@ export const impactoAex = (f: Periodo & { id_ae?: number } = {}) =>
 
 // Participações
 
-export const participantesEvento = (idAtividade: number, f: { limit?: number; offset?: number } = {}) =>
-  http<ParticipanteEvento[]>('GET', `/metricas/participantes-evento/${idAtividade}`, { query: f })
+/** Todas as participações da atividade (qualquer subtipo), com papel e categoria da pessoa. */
+export const participantesAtividade = (idAtividade: number, f: { limit?: number; offset?: number } = {}) =>
+  http<ParticipanteAtividade[]>('GET', `/metricas/participantes-atividade/${idAtividade}`, { query: f })
 
 export const historicoPessoa = (
   idPessoa: number,
