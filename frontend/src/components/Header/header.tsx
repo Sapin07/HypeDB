@@ -1,4 +1,5 @@
 import './header.css';
+import { Link } from 'react-router-dom';
 
 function Header() {
     return (
@@ -9,7 +10,7 @@ function Header() {
             <div className="header-frame-bottom" />
 
             {/* Identidade visual */}
-            <a href="/" className="header-brand">
+            <Link to="/" className="header-brand">
 
                 <div className="header-logo">
                     <svg
@@ -41,19 +42,18 @@ function Header() {
 
                 <span className="header-title">HYPE</span>
 
-            </a>
+            </Link>
 
             {/* Navegação */}
             <nav className="header-nav">
 
-                <a href="#inicio">INÍCIO</a>
-                <a href="#atividades">ATIVIDADES</a>
-                <a href="#pessoas">PESSOAS</a>
-                <a href="#setores">SETORES</a>
-                <a href="#posts">POSTS</a>
+                <Link to="/">INÍCIO</Link>
+                <Link to="/atividades">ATIVIDADES</Link>
+                <Link to="/pessoas">PESSOAS</Link>
+                <Link to="/setores">SETORES</Link>
+                <Link to="/posts">POSTS</Link>
 
             </nav>
-
         </header>
     );
 }

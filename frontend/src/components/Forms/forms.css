@@ -1,0 +1,171 @@
+/* ESTRUTURA PRINCIPAL */
+
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    width: 100%;
+    max-width: 500px;
+
+    padding: 30px;
+
+    border-radius: 12px;
+    box-sizing: border-box;
+
+    transition: 0.3s;
+}
+
+.formulario-titulo {
+    margin: 0 0 10px;
+
+    font-size: 24px;
+    font-weight: 600;
+}
+
+/* CORES */
+
+/* LARANJA */
+
+.formulario-orange {
+    background-color: #ff6814;
+    color: white;
+}
+
+.formulario-orange .formulario-titulo {
+    color: white;
+}
+
+/* BRANCO */
+
+.formulario-white {
+    background-color: white;
+    color: #080808;
+}
+
+.formulario-white .formulario-titulo {
+    color: #ff6814;
+}
+
+/* PRETO */
+
+.formulario-black {
+    background-color: #080808;
+    color: white;
+}
+
+.formulario-black .formulario-titulo {
+    color: white;
+}
+
+/* VARIANTES */
+
+/* PADRÃO */
+
+.formulario-default {
+    border: 1px solid #292929;
+}
+
+/* CONTORNADO */
+
+.formulario-outline {
+    background-color: transparent;
+    border: 2px solid currentColor;
+}
+
+/* PREENCHIDO */
+
+.formulario-filled {
+    background-color: #1b1b1b;
+    border: none;
+}
+
+/* CAMPOS */
+
+.formulario-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.formulario-campo input,
+.formulario-campo select,
+.formulario-campo textarea {
+    width: 100%;
+    padding: 12px;
+
+    box-sizing: border-box;
+
+    border-radius: 6px;
+    border: 1px solid #555;
+
+    background-color: #080808;
+    color: white;
+
+    font-size: 14px;
+    outline: none;
+
+    transition: 0.2s;
+}
+
+.formulario-campo input:focus,
+.formulario-campo select:focus,
+.formulario-campo textarea:focus {
+    border-color: #ff6814;
+}
+
+/* LABEL PADRÃO */
+
+.label-default .formulario-campo label {
+    font-size: 14px;
+    color: inherit;
+}
+
+/* LABEL DESTACADO */
+
+.label-highlight .formulario-campo label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ff6814;
+}
+
+/* LABEL FLUTUANTE */
+
+.label-floating .formulario-campo {
+    position: relative;
+}
+
+.label-floating .formulario-campo input {
+    padding-top: 20px;
+}
+
+.label-floating .formulario-campo label {
+    position: absolute;
+    top: 7px;
+    left: 12px;
+
+    font-size: 10px;
+    color: #ff6814;
+}
+
+/* BOTÕES */
+
+.formulario button {
+    padding: 12px;
+
+    border: none;
+    border-radius: 6px;
+
+    background-color: #ff6814;
+    color: white;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.formulario button:hover {
+    background-color: #ed7900;
+}

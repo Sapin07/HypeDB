@@ -1,0 +1,35 @@
+/* CONFIGURAÇÃO GERAL */
+.badge {
+    display: inline-block;
+
+    padding: 5px 10px;
+
+    border-radius: 20px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* SUCESSO */
+.badge-success {
+    background-color: #153b25;
+    color: #4ade80;
+}
+
+/* ATENÇÃO */
+.badge-warning {
+    background-color: #493817;
+    color: #facc15;
+}
+
+/* ERRO */
+.badge-danger {
+    background-color: #481c1c;
+    color: #f87171;
+}
+
+/* INFORMAÇÃO */
+.badge-info {
+    background-color: #19334a;
+    color: #60a5fa;
+}
