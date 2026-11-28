@@ -8,3 +8,20 @@ export interface RequisitoDemandado {
   obrigatorias: number // dessas, em quantas ele é obrigatório
   nivel_medio: number | null // média dos níveis informados; null se nenhum nível foi informado
 }
+
+export interface RequisitoIn {
+  nome: string
+  descricao?: string | null
+}
+export interface Requisito extends Required<RequisitoIn> {
+  id_requisito: number
+}
+
+export interface AtividadeRequisitoIn {
+  nivel?: number | null
+  obrigatorio?: boolean
+}
+export interface AtividadeRequisito extends Required<AtividadeRequisitoIn> {
+  id_atividade: number
+  id_requisito: number
+}

@@ -71,3 +71,36 @@ export interface ParticipanteEvento {
   frequencia: number | null
   concluiu: boolean | null
 }
+
+export interface PapelIn {
+  nome: string
+  descricao?: string | null
+}
+export interface Papel extends Required<PapelIn> {
+  id_papel: number
+}
+
+export interface ParticipacaoIn {
+  id_pessoa: number
+  id_atividade: number
+  id_papel: number
+  data_inscricao: ISODate
+  status?: StatusParticipacao
+  presente?: boolean | null
+  horas?: number | null
+  frequencia?: number | null // de 0 a 100
+  concluiu?: boolean | null
+}
+export interface Participacao extends Required<ParticipacaoIn> {
+  id_participacao: number
+}
+
+export interface CertificadoIn {
+  id_participacao: number
+  codigo_validacao: string
+  data_emissao: ISODate
+  carga_horaria?: number | null
+}
+export interface Certificado extends Required<CertificadoIn> {
+  id_certificado: number
+}

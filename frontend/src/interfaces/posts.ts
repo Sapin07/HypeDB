@@ -50,3 +50,22 @@ export interface TopPost {
   taxa_engajamento_pct: number | null
   atividades: string[] // nomes de todas as atividades que o post divulga, por id_atividade
 }
+
+export interface PostIn {
+  url?: string | null
+  rede: string
+  data_publicacao?: ISODate | null
+  atualizado_em?: string | null
+  visualizacoes?: number
+  curtidas?: number
+  comentarios?: number
+  compartilhamentos?: number
+}
+export interface Post extends Required<PostIn> {
+  id_post: number
+}
+
+export interface PostAtividade {
+  id_post: number
+  id_atividade: number
+}
