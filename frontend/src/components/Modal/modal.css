@@ -1,0 +1,63 @@
+/* FUNDO */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-color: rgba(0, 0, 0, 0.75);
+    padding: 20px;
+}
+
+/* CONTEÚDO */
+.modal-content {
+    width: 100%;
+    max-width: 500px;
+
+    background-color: #111;
+    color: white;
+
+    border: 1px solid #333;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* CABEÇALHO */
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 20px;
+    border-bottom: 1px solid #333;
+}
+
+.modal-header h2 {
+    color: #ff6814;
+    font-size: 20px;
+    margin: 0;
+}
+
+/* BOTÃO FECHAR */
+.modal-close {
+    background: none;
+    border: none;
+
+    color: white;
+    font-size: 25px;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.modal-close:hover {
+    color: #ff6814;
+}
+
+/* CORPO */
+.modal-body {
+    padding: 20px;
+}

@@ -1,0 +1,44 @@
+/* CONTAINER */
+.select-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+/* LABEL */
+.select-container label {
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* SELECT */
+.custom-select {
+    width: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+
+    background-color: #111;
+    color: white;
+
+    border: 1px solid #444;
+    border-radius: 7px;
+
+    outline: none;
+    font-size: 14px;
+    transition: 0.2s;
+
+    cursor: pointer;
+}
+
+/* FOCUS */
+.custom-select:focus {
+    border-color: #ff6814;
+}
+
+/* OPTIONS */
+.custom-select option {
+    background-color: #111;
+    color: white;
+}

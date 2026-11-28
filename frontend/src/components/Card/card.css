@@ -1,0 +1,40 @@
+/* CARD */
+.custom-card {
+    padding: 22px;
+
+    background-color: #111;
+    color: white;
+
+    border: 1px solid #292929;
+    border-radius: 12px;
+
+    transition: 0.3s;
+}
+
+/* HOVER */
+.custom-card:hover {
+    border-color: #ff6814;
+}
+
+/* TÍTULO */
+.custom-card h3 {
+    margin: 0 0 15px;
+
+    color: #aaa;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* VALOR */
+.card-value {
+    display: block;
+
+    color: #ff6814;
+    font-size: 32px;
+}
+
+/* DESCRIÇÃO */
+.custom-card p {
+    color: #888;
+    font-size: 13px;
+}

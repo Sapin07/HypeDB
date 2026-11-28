@@ -1,7 +1,7 @@
 /* CONFIGURAÇÕES GERAIS */
 .button {
     padding: 12px 24px;
-    border: none;
+    border: 1px solid transparent;
     border-radius: 15px;
 
     font-size: 14px;
@@ -13,27 +13,18 @@
 
 /* VARIANTS */
 
-/* PRINCIPAL */
+/* PRIMARY */
 .button-primary {
-    color: white;
+    border: none;
 }
 
-.button-primary:hover{
-    background-color: #ffffff;
-    color: #ff6814;
-}
-
-/* SECUNDÁRIO */
+/* SECONDARY */
 .button-secondary {
     background-color: #292929;
-    color: white;
+    border: none;
 }
 
-.button-secondary:hover {
-    background-color: #000000;
-}
-
-/* CONTORNADO */
+/* OUTLINE */
 .button-outline {
     background-color: transparent;
     border: 1px solid currentColor;
@@ -41,7 +32,7 @@
 
 /* CORES */
 
-/* LARANJA */
+/* ORANGE */
 .button-orange {
     background-color: #ff6814;
     color: white;
@@ -52,12 +43,7 @@
     color: #ff6814;
 }
 
-.button-orange.button-outline:hover {
-    background-color: #ff6814;
-    color: white;
-}
-
-/* PRETO */
+/* BLACK */
 .button-black {
     background-color: #000000;
     color: white;
@@ -65,12 +51,7 @@
 
 .button-black.button-outline {
     background-color: transparent;
-    color: #000000;
-}
-
-.button-black.button-outline:hover {
-    background-color: #000000;
-    color: white;
+    color: black;
 }
 
 /* WHITE */
@@ -81,6 +62,44 @@
 
 .button-white.button-outline {
     background-color: transparent;
+    color: white;
+}
+
+/* HOVER PRIMARY */
+.button-primary.button-orange:hover {
+    background-color: white;
+}
+
+.button-primary.button-black:hover {
+    background-color: #ff6814;
+}
+
+.button-primary.button-white:hover {
+    background-color: black;
+}
+
+/* HOVER SECONDARY */
+.button-orange.button-secondary:hover {
+    background-color: black;
+}
+
+.button-white.button-secondary:hover {
+    background-color: #ff6814;
+}
+
+.button-black.button-secondary:hover {
+    background-color: white;
+    color: black;
+}
+
+/* HOVER OUTLINE */
+.button-orange.button-outline:hover {
+    background-color: #ff6814;
+    color: white;
+}
+
+.button-black.button-outline:hover {
+    background-color: black;
     color: white;
 }
 

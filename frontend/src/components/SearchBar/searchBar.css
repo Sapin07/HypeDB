@@ -1,0 +1,43 @@
+/* CONTAINER */
+.search-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+    max-width: 400px;
+
+    padding: 0 12px;
+
+    background-color: #111;
+
+    border: 1px solid #444;
+    border-radius: 8px;
+
+    transition: 0.2s;
+}
+
+/* FOCUS */
+.search-container:focus-within {
+    border-color: #ff6814;
+}
+
+/* ÍCONE */
+.search-icon {
+    color: #ff6814;
+    font-size: 22px;
+}
+
+/* INPUT */
+.search-input {
+    width: 100%;
+    padding: 12px 0;
+
+    background: transparent;
+    color: white;
+
+    border: none;
+    outline: none;
+
+    font-size: 14px;
+}
