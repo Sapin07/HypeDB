@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import Badge from '../../components/badge';
-import '../../components/button.css';
-import PageHeader from '../../components/page-header';
-import SetorLogo from '../../components/setor-logo';
-import Table, { type Coluna } from '../../components/table';
-import Tabs from '../../components/tabs';
+import Badge from '../../components/Badge/badge';
+import '../../components/Button/button.css';
+import PageHeader from '../../components/PageHeader/pageHeader';
+import SetorLogo from '../../components/SetorLogo/setorLogo';
+import Table, { type Coluna } from '../../components/Table/table';
+import Tabs from '../../components/Tabs/tabs';
 import { useQuadroMembros } from '../../hooks/pessoa';
 import { useCargos, useSetores } from '../../hooks/setores';
 import type { MembroQuadro, StatusMembro } from '../../interfaces/pessoa';

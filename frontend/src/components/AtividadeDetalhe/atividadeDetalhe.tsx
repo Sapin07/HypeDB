@@ -1,16 +1,16 @@
 import { Link } from 'react-router';
-import { useAtividade, useAtividadesExtensao } from '../hooks/atividades';
-import { useImpactoAex, useParticipantesAtividade } from '../hooks/metricas';
-import { useSetores } from '../hooks/setores';
-import { useTarefas } from '../hooks/tarefas';
-import type { AtividadeDetalhe as Detalhe } from '../interfaces/atividades';
-import type { CategoriaPessoa } from '../interfaces/pessoa';
-import { data, hoje, numero, pct, texto } from '../utils/formato';
-import Badge from './badge';
-import StatTile from './stat-tile';
-import './stat-tile.css';
-import Table from './table';
-import './atividade-detalhe.css';
+import { useAtividade, useAtividadesExtensao } from '../../hooks/atividades';
+import { useImpactoAex, useParticipantesAtividade } from '../../hooks/metricas';
+import { useSetores } from '../../hooks/setores';
+import { useTarefas } from '../../hooks/tarefas';
+import type { AtividadeDetalhe as Detalhe } from '../../interfaces/atividades';
+import type { CategoriaPessoa } from '../../interfaces/pessoa';
+import { data, hoje, numero, pct, texto } from '../../utils/formato';
+import Badge from '../Badge/badge';
+import StatTile from '../StatTile/statTile';
+import '../StatTile/statTile.css';
+import Table from '../Table/table';
+import './atividadeDetalhe.css';
 
 const SUBTIPO: Record<Detalhe['subtipo'], string> = {
     EVENTO: 'Evento',
@@ -30,7 +30,6 @@ const CATEGORIA: Record<CategoriaPessoa, string> = {
     externo: 'externo',
 };
 
-/** Detalhe de qualquer atividade: dados do subtipo, responsáveis, público e (projeto) tarefas. */
 function AtividadeDetalhe({ id }: { id: number }) {
     const atividade = useAtividade(id);
     const participantes = useParticipantesAtividade(id, { limit: 2000 });

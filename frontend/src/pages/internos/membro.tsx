@@ -1,12 +1,12 @@
 import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import Badge from '../../components/badge';
-import Button from '../../components/button';
-import Dialog from '../../components/dialog';
-import PageHeader from '../../components/page-header';
-import SetorLogo from '../../components/setor-logo';
-import Table from '../../components/table';
+import Badge from '../../components/Badge/badge';
+import Button from '../../components/Button/button';
+import Dialog from '../../components/Dialog/dialog';
+import PageHeader from '../../components/PageHeader/pageHeader';
+import SetorLogo from '../../components/SetorLogo/setorLogo';
+import Table from '../../components/Table/table';
 import { useHistoricoPessoa } from '../../hooks/metricas';
 import { useExpertises, useExpertisesPessoa, useMembro, usePessoa } from '../../hooks/pessoa';
 import { useCargos, useOcupa, useSetores } from '../../hooks/setores';

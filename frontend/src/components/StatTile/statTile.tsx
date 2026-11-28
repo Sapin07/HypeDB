@@ -1,4 +1,4 @@
-import './stat-tile.css';
+import './statTile.css';
 
 interface StatTileProps {
     rotulo: string;

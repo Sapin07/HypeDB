@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import Badge from '../../components/badge';
-import Button from '../../components/button';
-import Dialog from '../../components/dialog';
-import PageHeader from '../../components/page-header';
-import Table, { type Coluna } from '../../components/table';
-import Tabs from '../../components/tabs';
+import Badge from '../../components/Badge/badge';
+import Button from '../../components/Button/button';
+import Dialog from '../../components/Dialog/dialog';
+import PageHeader from '../../components/PageHeader/pageHeader';
+import Table, { type Coluna } from '../../components/Table/table';
+import Tabs from '../../components/Tabs/tabs';
 import { useHistoricoPessoa } from '../../hooks/metricas';
 import { useColaboradores, usePessoas } from '../../hooks/pessoa';
 import type { Colaborador, Pessoa } from '../../interfaces/pessoa';

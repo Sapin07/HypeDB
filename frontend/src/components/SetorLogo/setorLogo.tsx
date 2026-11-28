@@ -1,9 +1,9 @@
-import logoAcademico from '../assets/logoArredondadaAcademico.png';
-import logoComunicacoes from '../assets/logoArredondadaComunicacoes.png';
-import logoEventos from '../assets/logoArredondadaEventos.png';
-import logoGP from '../assets/logoArredondadaGP.png';
-import logoHype from '../assets/logo_original_com_fundo.png';
-import './setor-logo.css';
+import logoAcademico from '../../assets/logoArredondadaAcademico.png';
+import logoComunicacoes from '../../assets/logoArredondadaComunicacoes.png';
+import logoEventos from '../../assets/logoArredondadaEventos.png';
+import logoGP from '../../assets/logoArredondadaGP.png';
+import logoHype from '../../assets/logo_original_com_fundo.png';
+import './setorLogo.css';
 
 const LOGOS: Record<string, string> = {
     'Acadêmico': logoAcademico,

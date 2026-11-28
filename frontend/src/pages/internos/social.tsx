@@ -2,12 +2,12 @@ import { useState } from 'react';
 import {
     Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
-import Button from '../../components/button';
-import ChartTooltip from '../../components/charts/chart-tooltip';
-import PageHeader from '../../components/page-header';
-import StatTile from '../../components/stat-tile';
-import '../../components/stat-tile.css';
-import Table from '../../components/table';
+import Button from '../../components/Button/button';
+import ChartTooltip from '../../components/ChartTooltip/chartTooltip';
+import PageHeader from '../../components/PageHeader/pageHeader';
+import StatTile from '../../components/StatTile/statTile';
+import '../../components/StatTile/statTile.css';
+import Table from '../../components/Table/table';
 import { usePostsPorMes, usePostsPorRede, useTopPosts } from '../../hooks/metricas';
 import { usePosts } from '../../hooks/posts';
 import type { ISODate } from '../../interfaces/comum';

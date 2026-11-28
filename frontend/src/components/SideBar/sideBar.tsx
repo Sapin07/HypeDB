@@ -1,7 +1,7 @@
 import { Building, CalendarDays, ChartColumn, Globe, Users, type LucideIcon } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router';
 import logoHype from '../../assets/logo_original_com_fundo.png';
-import './sidebar.css';
+import './sideBar.css';
 
 const SECOES: { titulo: string; itens: { para: string; rotulo: string; icone: LucideIcon; tambem?: string }[] }[] = [
     {

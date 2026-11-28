@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router';
-import AppLayout from './components/layout/app-layout';
+import AppLayout from './components/AppLayout/appLayout';
 import Atividades from './pages/externos/atividades';
 import Pessoas from './pages/externos/pessoas';
 import AtividadesInternas from './pages/internos/atividades';

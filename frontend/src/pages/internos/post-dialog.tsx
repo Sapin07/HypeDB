@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
 import { useState } from 'react';
-import Button from '../../components/button';
-import Dialog from '../../components/dialog';
+import Button from '../../components/Button/button';
+import Dialog from '../../components/Dialog/dialog';
 import { useAtividades } from '../../hooks/atividades';
 import { useAtividadesPost } from '../../hooks/posts';
 import type { Post, PostIn } from '../../interfaces/posts';

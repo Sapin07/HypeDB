@@ -1,5 +1,5 @@
 import type { TooltipContentProps } from 'recharts';
-import './chart-tooltip.css';
+import './chartTooltip.css';
 
 /** Tooltip dos gráficos valor em destaque, nome depois, série identificada por um traço da cor */
 function ChartTooltip({ active, payload, label, formatar = String }: Partial<TooltipContentProps> & {
