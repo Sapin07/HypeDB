@@ -1,0 +1,214 @@
+.footer {
+    position: relative;
+
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr 1.2fr;
+    gap: 45px;
+
+    width: 100%;
+    padding: 65px 7% 25px;
+
+    background-color: #080808;
+    color: white;
+
+    box-sizing: border-box;
+    border-top: 1px solid #292929;
+}
+
+/* LOGO */
+
+.footer-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    margin-left: -15px;
+}
+
+.footer-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 75px;
+    height: 75px;
+
+    background-color: #ed7900;
+    border-radius: 50%;
+
+    transition: transform 0.3s ease;
+}
+
+.footer-logo svg {
+    width: 75%;
+    height: 75%;
+}
+
+.footer-logo:hover {
+    transform: rotate(-8deg) scale(1.05);
+}
+
+.footer-brand-name {
+    margin-top: 15px;
+
+    color: #ff6814;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    font-family: Arial, sans-serif;
+}
+
+.footer-brand p {
+    color: #999;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+/* SEÇÕES */
+
+.footer-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.footer-section h3 {
+    margin: 5px 0 12px;
+
+    color: #ff6814;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+.footer-divider {
+    width: 100%;
+    max-width: 190px;
+    height: 1px;
+
+    background-color: #fff;
+    margin-bottom: 22px;
+}
+
+/*TITLES AND TEXTS*/
+.footer-text-center {
+    width: 100%;
+    align-items: center;
+    align-content: center;
+}
+.footer-title-center {
+    width: 100%;
+    max-width: 190px;
+    align-content: center;
+}
+
+/* LINKS */
+
+.footer-links {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    align-content: center;
+}
+
+.footer-links a {
+    color: #aaa;
+    text-decoration: none;
+    font-size: 14px;
+
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.footer-links a:hover {
+    color: #ff6814;
+    transform: translateX(5px);
+}
+
+/* REDES SOCIAIS */
+
+.footer-social {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.footer-social-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: #aaa;
+    text-decoration: none;
+    font-size: 14px;
+
+    transition: color 0.3s ease;
+}
+
+.footer-social-link svg {
+    width: 22px;
+    height: 22px;
+
+    color: #ff6814;
+}
+
+.footer-social-link:hover {
+    color: #ff6814;
+}
+
+/* DESENVOLVEDORES */
+
+.footer-developers {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 13px;
+
+    color: #aaa;
+    font-size: 14px;
+}
+
+/* RODAPÉ INFERIOR */
+
+.footer-bottom {
+    grid-column: 1 / -1;
+
+    margin-top: 30px;
+    padding-top: 20px;
+
+    border-top: 1px solid #292929;
+
+    text-align: center;
+    color: #666;
+    font-size: 12px;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 900px) {
+    .footer {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 40px;
+    }
+}
+
+@media (max-width: 550px) {
+    .footer {
+        grid-template-columns: 1fr;
+        gap: 35px;
+        padding: 45px 8% 20px;
+    }
+
+    .footer-brand {
+        margin-left: 0;
+    }
+
+    .footer-divider {
+        max-width: 100%;
+    }
+
+    .footer-bottom {
+        text-align: left;
+    }
+}

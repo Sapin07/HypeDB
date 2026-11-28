@@ -1,0 +1,90 @@
+/* CONFIGURAÇÕES GERAIS */
+.button {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 15px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+/* VARIANTS */
+
+/* PRINCIPAL */
+.button-primary {
+    color: white;
+}
+
+.button-primary:hover{
+    background-color: #ffffff;
+    color: #ff6814;
+}
+
+/* SECUNDÁRIO */
+.button-secondary {
+    background-color: #292929;
+    color: white;
+}
+
+.button-secondary:hover {
+    background-color: #000000;
+}
+
+/* CONTORNADO */
+.button-outline {
+    background-color: transparent;
+    border: 1px solid currentColor;
+}
+
+/* CORES */
+
+/* LARANJA */
+.button-orange {
+    background-color: #ff6814;
+    color: white;
+}
+
+.button-orange.button-outline {
+    background-color: transparent;
+    color: #ff6814;
+}
+
+.button-orange.button-outline:hover {
+    background-color: #ff6814;
+    color: white;
+}
+
+/* PRETO */
+.button-black {
+    background-color: #000000;
+    color: white;
+}
+
+.button-black.button-outline {
+    background-color: transparent;
+    color: #000000;
+}
+
+.button-black.button-outline:hover {
+    background-color: #000000;
+    color: white;
+}
+
+/* WHITE */
+.button-white {
+    background-color: #ffffff;
+    color: #ff6814;
+}
+
+.button-white.button-outline {
+    background-color: transparent;
+    color: white;
+}
+
+.button-white.button-outline:hover {
+    background-color: white;
+    color: #ff6814;
+}
