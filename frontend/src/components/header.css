@@ -1,0 +1,164 @@
+.header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    min-height: 110px;
+    padding: 20px 6%;
+
+    background-color: #080808;
+    color: white;
+
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* Identidade visual */
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    text-decoration: none;
+    z-index: 2;
+}
+
+.header-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 65px;
+    height: 65px;
+
+    background-color: #ed7900;
+    border-radius: 50%;
+
+    transition: transform 0.3s ease;
+}
+
+.header-logo svg {
+    width: 75%;
+    height: 75%;
+}
+
+.header-brand:hover .header-logo {
+    transform: rotate(-8deg) scale(1.05);
+}
+
+.header-title {
+    color: #ff6814;
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    font-family: Arial, sans-serif;
+}
+
+/* Navegação */
+
+.header-nav {
+    display: flex;
+    align-items: center;
+    gap: 35px;
+
+    z-index: 2;
+}
+
+.header-nav a {
+    position: relative;
+
+    color: #d4d4d4;
+    text-decoration: none;
+
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+
+    transition: color 0.3s ease;
+}
+
+.header-nav a:hover {
+    color: #ff6814;
+}
+
+.header-nav a::after {
+    content: '';
+
+    position: absolute;
+    left: 0;
+    bottom: -7px;
+
+    width: 0;
+    height: 2px;
+
+    background-color: #ff6814;
+
+    transition: width 0.3s ease;
+}
+
+.header-nav a:hover::after {
+    width: 100%;
+}
+
+/* Molduras geométricas */
+
+.header-frame-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 140px;
+    height: 12px;
+
+    background-color: #ff6814;
+    clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%);
+
+    opacity: 0.9;
+}
+
+.header-frame-bottom {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+
+    width: 130px;
+    height: 12px;
+
+    background-color: #ff6814;
+    clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%);
+
+    opacity: 0.9;
+}
+
+/* Responsividade */
+
+@media (max-width: 768px) {
+
+    .header {
+        flex-direction: column;
+        gap: 25px;
+        padding: 25px 15px;
+    }
+
+    .header-logo {
+        width: 50px;
+        height: 50px;
+    }
+
+    .header-title {
+        font-size: 30px;
+    }
+
+    .header-nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+    }
+
+    .header-nav a {
+        font-size: 11px;
+    }
+}
