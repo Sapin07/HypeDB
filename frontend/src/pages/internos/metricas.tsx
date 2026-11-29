@@ -12,7 +12,7 @@ import StatTile from '../../components/StatTile/statTile';
 import '../../components/StatTile/statTile.css';
 import Table from '../../components/Table/table';
 import Tabs from '../../components/Tabs/tabs';
-import { useCargaMembros, usePessoasPorExpertise, useProgressoProjetos, useSaldo } from '../../hooks/metricas';
+import { useAtuacaoPorCargo, useAtuacaoPorPapel,  useCargaMembros, useMenosParticipativos, usePessoasPorExpertise, useProgressoProjetos, useRequisitosDemandados, useSaldo } from '../../hooks/metricas';
 import { useLancamentos } from '../../hooks/parceiros';
 import { useTarefas } from '../../hooks/tarefas';
 import { useAreas, useMembros, useQuadroMembros } from '../../hooks/pessoa';
@@ -25,7 +25,9 @@ import './metricas.css';
 const TABS = [
     { id: 'equipe', rotulo: 'Equipe' },
     { id: 'carga', rotulo: 'Carga de trabalho' },
+    { id: 'atuacao', rotulo: 'Atuação'},
     { id: 'projetos', rotulo: 'Projetos' },
+    { id: 'requisitos', rotulo: 'Requisitos'},
     { id: 'expertises', rotulo: 'Expertises' },
     { id: 'financas', rotulo: 'Finanças' },
 ];
@@ -49,6 +51,8 @@ function MetricasInternas() {
             {tab === 'projetos' && <Projetos />}
             {tab === 'expertises' && <Expertises />}
             {tab === 'financas' && <Financas periodo={periodo} setPeriodo={setPeriodo} />}
+            {tab === 'atuacao' && <Atuacao periodo={periodo} setPeriodo={setPeriodo} />}
+            {tab === 'requisitos' && <Requisitos periodo={periodo} setPeriodo={setPeriodo} />} 
         </>
     );
 }
@@ -433,6 +437,118 @@ function Financas({ periodo, setPeriodo }: ComPeriodo) {
                 <section className="card">
                     <h2>Despesas por categoria</h2>
                     <Ranking linhas={despesas} rotulo={(c) => c.categoria} valor={(c) => c.total} nomeValor="despesas" formatar={moeda} />
+                </section>
+            </div>
+        </>
+    );
+}
+
+function Atuacao({ periodo, setPeriodo }: ComPeriodo) {
+    const [ordem, setOrdem] = useState<'mais' | 'menos'>('mais');
+    const [criterio, setCriterio] = useState<'participacoes' | 'impacto'>('participacoes');
+    const menos = useMenosParticipativos({ ...periodo, criterio, limite: 10 });
+    const papeis = useAtuacaoPorPapel({ ...periodo, ordem, limite: 3 });
+    const cargos = useAtuacaoPorCargo({ ...periodo, ordem, limite: 3 });
+
+    return (
+        <>
+            <div className="filtros">
+                <CamposPeriodo valor={periodo} onChange={setPeriodo} />
+                <label>Ordem
+                    <select value={ordem} onChange={(e) => setOrdem(e.target.value as 'mais' | 'menos')}>
+                        <option value="mais">Mais atuantes</option>
+                        <option value="menos">Menos atuantes</option>
+                    </select>
+                </label>
+                <label>Critério
+                    <select value={criterio} onChange={(e) => setCriterio(e.target.value as 'participacoes' | 'impacto')}>
+                        <option value="participacoes">Participações</option>
+                        <option value="impacto">Impacto nas redes</option>
+                    </select>
+                </label>
+            </div>
+            <section className="social-secao">
+                <h2>Membros que menos participaram ou impactaram</h2>
+                <Table
+                    colunas={[
+                        { titulo: '#', render: (m) => m.posicao, numero: true },
+                        { titulo: 'Membro', render: (m) => nomePessoa(m) },
+                        { titulo: 'Participações', render: (m) => numero(m.participacoes), numero: true },
+                        { titulo: 'Posts', render: (m) => numero(m.posts_distintos), numero: true },
+                        { titulo: 'Impacto', render: (m) => numero(m.impacto), numero: true },
+                    ]}
+                    linhas={menos.data}
+                    chave={(m) => m.id_pessoa}
+                    loading={menos.loading}
+                    error={menos.error}
+                    vazio="Nenhum membro no período."
+                />
+            </section>
+            <div className="grid-2" style={{ marginTop: 24 }}>
+                <section className="card">
+                    <h2>Por papel exercido <span className="pequeno">participações no papel</span></h2>
+                    <Table
+                        colunas={[
+                            { titulo: 'Papel', render: (a) => a.papel },
+                            { titulo: 'Pessoa', render: (a) => nomePessoa(a) },
+                            { titulo: 'Participações', render: (a) => numero(a.participacoes), numero: true },
+                            { titulo: 'Horas', render: (a) => numero(a.horas), numero: true },
+                        ]}
+                        linhas={papeis.data}
+                        chave={(a) => `${a.id_papel}-${a.id_pessoa}`}
+                        loading={papeis.loading}
+                        error={papeis.error}
+                        vazio="Sem participações no período."
+                    />
+                </section>
+                <section className="card">
+                    <h2>Por cargo ocupado <span className="pequeno">dias no cargo</span></h2>
+                    <Table
+                        colunas={[
+                            { titulo: 'Setor', render: (a) => a.setor },
+                            { titulo: 'Cargo', render: (a) => a.cargo },
+                            { titulo: 'Pessoa', render: (a) => nomePessoa(a) },
+                            { titulo: 'Dias', render: (a) => numero(a.dias_no_cargo), numero: true },
+                        ]}
+                        linhas={cargos.data}
+                        chave={(a) => `${a.id_setor}-${a.id_cargo}-${a.id_pessoa}`}
+                        loading={cargos.loading}
+                        error={cargos.error}
+                        vazio="Nenhum cargo no período."
+                    />
+                </section>
+            </div>
+        </>
+    );
+}
+
+function Requisitos({ periodo, setPeriodo }: ComPeriodo) {
+    const requisitos = useRequisitosDemandados({ ...periodo, limite: 15 });
+    return (
+        <>
+            <div className="filtros">
+                <CamposPeriodo valor={periodo} onChange={setPeriodo} />
+            </div>
+            <div className="grid-2">
+                <section className="card">
+                    <h2>Requisitos mais exigidos <span className="pequeno">atividades que exigem</span></h2>
+                    <Ranking linhas={requisitos.data} rotulo={(r) => r.nome} valor={(r) => r.atividades} nomeValor="atividades" />
+                </section>
+                <section className="card">
+                    <h2>Detalhe</h2>
+                    <Table
+                        colunas={[
+                            { titulo: 'Requisito', render: (r) => r.nome },
+                            { titulo: 'Atividades', render: (r) => numero(r.atividades), numero: true },
+                            { titulo: 'Obrigatório em', render: (r) => numero(r.obrigatorias), numero: true },
+                            { titulo: 'Nível médio', render: (r) => (r.nivel_medio == null ? '—' : r.nivel_medio.toFixed(1).replace('.', ',')), numero: true },
+                        ]}
+                        linhas={requisitos.data}
+                        chave={(r) => r.id_requisito}
+                        loading={requisitos.loading}
+                        error={requisitos.error}
+                        vazio="Nenhum requisito no período."
+                    />
                 </section>
             </div>
         </>
