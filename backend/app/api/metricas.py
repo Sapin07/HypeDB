@@ -1,5 +1,5 @@
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
 from app.api.deps import Conn
 from app.models.atividades import StatusAtividade, SubtipoAtividade
@@ -11,7 +11,8 @@ from app.services.pessoa import PessoaService
 from app.services.posts import PostService
 from app.services.requisitos import RequisitoService
 from app.services.setores import OcupaService
-from fastapi import APIRouter
+from app.services.tarefas import TarefaService
+from fastapi import APIRouter, Query
 
 router = APIRouter(prefix="/metricas", tags=["métricas"])
 
@@ -39,9 +40,10 @@ async def impacto_aex(
 
 # Participações
 
-@router.get("/participantes-evento/{id_atividade}")
-async def participantes_evento(conn: Conn, id_atividade: int, limit: int = 100, offset: int = 0) -> list[dict]:
-    return await ParticipacaoService.participantes_evento(conn, id_atividade, limit=limit, offset=offset)
+@router.get("/participantes-atividade/{id_atividade}")
+async def participantes_atividade(conn: Conn, id_atividade: int, limit: int = 100, offset: int = 0) -> list[dict]:
+    """Todas as participações da atividade (qualquer subtipo), com papel e categoria da pessoa."""
+    return await ParticipacaoService.participantes_atividade(conn, id_atividade, limit=limit, offset=offset)
 
 
 @router.get("/historico-pessoa/{id_pessoa}")
@@ -69,11 +71,12 @@ async def mais_participativos(
     de: date | None = None,
     ate: date | None = None,
     metrica: Literal["participacoes", "presencas", "horas"] = "participacoes",
+    categoria: Literal["membro", "colaborador", "externo"] | None = None,
     limite: int = 10,
 ) -> list[dict]:
     return await ParticipacaoService.mais_participativos(
         conn, id_atividade=id_atividade, subtipo=subtipo, id_setor=id_setor, de=de, ate=ate,
-        metrica=metrica, limite=limite,
+        metrica=metrica, categoria=categoria, limite=limite,
     )
 
 
@@ -135,6 +138,23 @@ async def pessoas_por_expertise(
     return await PessoaService.por_expertise(
         conn, id_area=id_area, id_expertise=id_expertise, vinculo=vinculo, limit=limit, offset=offset
     )
+
+
+# Tarefas e projetos
+
+@router.get("/carga-membros")
+async def carga_membros(
+    conn: Conn, de: date | None = None, ate: date | None = None, id_setor: int | None = None
+) -> list[dict]:
+    """Por membro ativo; projetos em aberto, tarefas abertas, atrasadas e concluídas no período."""
+    return await TarefaService.carga_membros(conn, de=de, ate=ate, id_setor=id_setor)
+
+
+@router.get("/progresso-projetos")
+async def progresso_projetos(
+    conn: Conn, status: Annotated[list[StatusAtividade] | None, Query()] = None
+) -> list[dict]:
+    return await TarefaService.progresso_projetos(conn, status=status)
 
 
 # Posts

@@ -1,45 +1,65 @@
-/* CONTAINER */
-.table-container {
-    width: 100%;
+.table-wrap {
     overflow-x: auto;
-
-    border: 1px solid #292929;
-    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: opacity 0.15s;
 }
 
-/* TABELA */
-.custom-table {
+.table-atualizando {
+    opacity: 0.6;
+}
+
+.table {
     width: 100%;
-
     border-collapse: collapse;
-
-    color: white;
-    background-color: #111;
 }
 
-/* CÉLULAS */
-.custom-table th,
-.custom-table td {
-    padding: 15px;
+.table th,
+.table td {
+    padding: 8px 12px;
     text-align: left;
-
-    border-bottom: 1px solid #292929;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
 }
 
-/* CABEÇALHO */
-.custom-table th {
-    color: #ff6814;
-    background-color: #191919;
+.table th {
+    position: sticky;
+    top: 0;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
 
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table tbody tr:hover td {
+    background: var(--surface-2);
+}
+
+.table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.table-aviso {
+    padding: 24px 12px !important;
+    text-align: center !important;
+    color: var(--text-2);
+}
+
+/* Célula com título + linha secundária */
+.cel-principal {
     font-weight: 600;
 }
 
-/* HOVER */
-.custom-table tbody tr:hover {
-    background-color: #1b1b1b;
-}
-
-/* ÚLTIMA LINHA */
-.custom-table tbody tr:last-child td {
-    border-bottom: none;
+.cel-secundaria {
+    display: block;
+    font-size: 12px;
+    color: var(--text-3);
 }

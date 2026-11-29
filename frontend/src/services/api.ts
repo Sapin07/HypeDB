@@ -1,6 +1,7 @@
 import { API_URL } from '../config'
 
-export type Query = Record<string, string | number | boolean | null | undefined>
+type Valor = string | number | boolean
+export type Query = Record<string, Valor | Valor[] | null | undefined>
 
 export class ApiError extends Error {
   status: number
@@ -10,11 +11,11 @@ export class ApiError extends Error {
   }
 }
 
-/** Chamada à API. Filtros null/undefined são omitidos da query; 204 resolve com undefined. */
+/** Chamada à API. Filtros null/undefined são omitidos da query, listas viram parâmetros repetidos; 204 resolve com undefined. */
 export async function http<T>(method: string, path: string, opts: { query?: Query; body?: unknown } = {}): Promise<T> {
   const params = new URLSearchParams()
   for (const [k, v] of Object.entries(opts.query ?? {})) {
-    if (v != null) params.set(k, String(v))
+    for (const item of Array.isArray(v) ? v : v == null ? [] : [v]) params.append(k, String(item))
   }
   const qs = params.size ? `?${params}` : ''
   const res = await fetch(`${API_URL}${path}${qs}`, {

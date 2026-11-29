@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from typing import Literal
 
 from psycopg import AsyncConnection
@@ -66,6 +66,30 @@ class OcupaService(CrudService[Ocupa]):
         return await OcupaService.update(
             conn, {"data_fim": data_fim}, id_membro=id_membro, id_setor=id_setor, data_inicio=data_inicio
         )
+
+
+    @staticmethod
+    async def transferir(
+        conn: AsyncConnection,
+        id_membro: int,
+        id_setor: int,
+        data_inicio: date,
+        *,
+        novo_setor: int,
+        novo_cargo: int,
+        data: date,
+    ) -> Ocupa:
+
+        atual = await OcupaService.get(conn, id_membro=id_membro, id_setor=id_setor, data_inicio=data_inicio)
+        if not atual or atual.data_fim is not None:
+            raise ValueError("só dá para transferir a partir de um cargo em aberto")
+        if data <= data_inicio:
+            raise ValueError("a transferência precisa ser depois do início do cargo atual")
+        async with conn.transaction():
+            await OcupaService.encerrar(conn, id_membro, id_setor, data_inicio, data - timedelta(days=1))
+            return await OcupaService.create(
+                conn, {"id_membro": id_membro, "id_setor": novo_setor, "id_cargo": novo_cargo, "data_inicio": data}
+            )
 
 
 # SQL das consultas acima

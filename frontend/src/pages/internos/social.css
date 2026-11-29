@@ -1,0 +1,44 @@
+.social-secao {
+    margin-top: 24px;
+}
+
+.social-secao > h2 {
+    margin-bottom: 10px;
+}
+
+.chave-rede {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.chave-rede span {
+    width: 12px;
+    height: 2px;
+    border-radius: 1px;
+}
+
+.form-acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.vinculos {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.vinculos > h2 {
+    margin-bottom: 10px;
+}
+
+.vinculos-add {
+    margin: 12px 0 0;
+}
+
+.vinculos-add input {
+    min-width: 320px;
+}
+

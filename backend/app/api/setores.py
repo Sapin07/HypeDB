@@ -1,7 +1,7 @@
 from datetime import date
 
 from app.api.deps import Conn, ou_404
-from app.api.schemas.setores import CargoIn, Encerramento, SetorIn
+from app.api.schemas.setores import CargoIn, Encerramento, SetorIn, Transferencia
 from app.models.setores import Cargo, Ocupa, Setor
 from app.services.setores import CargoService, OcupaService, SetorService
 from fastapi import APIRouter
@@ -95,6 +95,16 @@ async def encerrar_ocupa(
     conn: Conn, id_membro: int, id_setor: int, data_inicio: date, body: Encerramento
 ) -> Ocupa:
     return ou_404(await OcupaService.encerrar(conn, id_membro, id_setor, data_inicio, body.data_fim))
+
+
+@router.post("/ocupa/{id_membro}/{id_setor}/{data_inicio}/transferir", status_code=201)
+async def transferir_ocupa(
+    conn: Conn, id_membro: int, id_setor: int, data_inicio: date, body: Transferencia
+) -> Ocupa:
+    """Muda o membro de setor e/ou cargo: fecha o cargo atual na véspera e abre o novo."""
+    return await OcupaService.transferir(
+        conn, id_membro, id_setor, data_inicio, novo_setor=body.id_setor, novo_cargo=body.id_cargo, data=body.data
+    )
 
 
 @router.delete("/ocupa/{id_membro}/{id_setor}/{data_inicio}", status_code=204)

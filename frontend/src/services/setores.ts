@@ -31,3 +31,6 @@ export const atualizarOcupa = (chave: Ocupa, body: Ocupa) => http<Ocupa>('PUT', 
 export const encerrarOcupa = (chave: Ocupa, data_fim: ISODate) =>
   http<Ocupa>('POST', `${ocupaPath(chave)}/encerrar`, { body: { data_fim } })
 export const removerOcupa = (chave: Ocupa) => http<void>('DELETE', ocupaPath(chave))
+/** Muda de setor e/ou cargo: o cargo `chave` termina na véspera de `data` e o novo começa em `data`. */
+export const transferirOcupa = (chave: Ocupa, destino: { id_setor: number; id_cargo: number; data: ISODate }) =>
+  http<Ocupa>('POST', `${ocupaPath(chave)}/transferir`, { body: destino })

@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import './dropdown.css';
 
@@ -25,7 +26,7 @@ function Dropdown({
                 onClick={() => setAberto(!aberto)}
                 aria-expanded={aberto}
             >
-                {titulo} ▼
+                {titulo} <ChevronDown size={14} aria-hidden />
             </button>
 
             {aberto && (

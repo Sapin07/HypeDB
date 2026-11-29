@@ -10,7 +10,7 @@ import { http } from './api'
 export const buscarAtividades = (
   f: {
     subtipo?: SubtipoAtividade
-    status?: StatusAtividade
+    status?: StatusAtividade | StatusAtividade[] // qualquer um da lista
     de?: ISODate
     ate?: ISODate
     id_setor?: number // reuniões e atividades do setor

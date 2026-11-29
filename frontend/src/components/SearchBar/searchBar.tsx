@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react';
 import './searchBar.css';
 
 interface SearchBarProps {
@@ -14,7 +15,7 @@ function SearchBar({
     return (
         <div className="search-container">
 
-            <span className="search-icon">⌕</span>
+            <Search className="search-icon" size={16} aria-hidden />
 
             <input
                 type="search"

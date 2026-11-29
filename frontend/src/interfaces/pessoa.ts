@@ -77,3 +77,22 @@ export interface PessoaExpertise extends Required<PessoaExpertiseIn> {
   id_pessoa: number
   id_expertise: number
 }
+
+// Resposta de /membros/quadro: um membro com os cargos que ocupa hoje.
+export interface MembroQuadro {
+  id_pessoa: number
+  nome: string
+  email: string | null
+  telefone: string | null
+  nusp: string | null
+  curso_graduacao: string | null
+  status: StatusMembro
+  data_entrada: ISODate
+  setores: {
+    id_setor: number
+    setor: string
+    id_cargo: number
+    cargo: string
+    data_inicio: ISODate
+  }[] // vazio = sem cargo em aberto
+}

@@ -24,8 +24,8 @@
 
 /* ÍCONE */
 .search-icon {
+    flex: none;
     color: #ff6814;
-    font-size: 22px;
 }
 
 /* INPUT */

@@ -43,8 +43,7 @@ for m in (pessoa, atividades, participacoes, posts, setores, requisitos, parceir
 
 def _erro(status: int):
     async def handler(_: Request, exc: Exception) -> JSONResponse:
-        detail = getattr(getattr(exc, "diag", None), "message_primary", None) or str(exc)
-        return JSONResponse({"detail": detail}, status_code=status)
+        return JSONResponse({"detail":"Erro"}, status_code=status)
     return handler
 
 app.add_exception_handler(errors.IntegrityError, _erro(409))  

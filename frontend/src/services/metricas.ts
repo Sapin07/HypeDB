@@ -4,12 +4,13 @@ import type { MediaNota } from '../interfaces/feedbacks'
 import type { Saldo } from '../interfaces/parceiros'
 import type {
   AtuacaoPorPapel, CriterioMenos, HistoricoPessoa, MaisParticipativos, MenosParticipativos, MetricaRanking,
-  OrdemRanking, ParticipanteEvento,
+  OrdemRanking, ParticipanteAtividade,
 } from '../interfaces/participacoes'
 import type { PessoaPorExpertise, VinculoPessoa } from '../interfaces/pessoa'
 import type { MetricasPorAtividade, MetricasPorMes, MetricasPorRede, TopPost } from '../interfaces/posts'
 import type { RequisitoDemandado } from '../interfaces/requisitos'
 import type { AtuacaoPorCargo } from '../interfaces/setores'
+import type { CargaMembro, ProgressoProjeto } from '../interfaces/tarefas'
 import { http } from './api'
 
 type Periodo = { de?: ISODate; ate?: ISODate }
@@ -26,8 +27,9 @@ export const impactoAex = (f: Periodo & { id_ae?: number } = {}) =>
 
 // Participações
 
-export const participantesEvento = (idAtividade: number, f: { limit?: number; offset?: number } = {}) =>
-  http<ParticipanteEvento[]>('GET', `/metricas/participantes-evento/${idAtividade}`, { query: f })
+/** Todas as participações da atividade (qualquer subtipo), com papel e categoria da pessoa. */
+export const participantesAtividade = (idAtividade: number, f: { limit?: number; offset?: number } = {}) =>
+  http<ParticipanteAtividade[]>('GET', `/metricas/participantes-atividade/${idAtividade}`, { query: f })
 
 export const historicoPessoa = (
   idPessoa: number,
@@ -40,6 +42,7 @@ export const maisParticipativos = (
     subtipo?: SubtipoAtividade
     id_setor?: number
     metrica?: MetricaRanking
+    categoria?: 'membro' | 'colaborador' | 'externo'
     limite?: number
   } = {},
 ) => http<MaisParticipativos[]>('GET', '/metricas/mais-participativos', { query: f })
@@ -61,6 +64,14 @@ export const atuacaoPorCargo = (
 export const pessoasPorExpertise = (
   f: { id_area?: number; id_expertise?: number; vinculo?: VinculoPessoa; limit?: number; offset?: number },
 ) => http<PessoaPorExpertise[]>('GET', '/metricas/pessoas-por-expertise', { query: f })
+
+// Tarefas e projetos
+
+export const cargaMembros = (f: Periodo & { id_setor?: number } = {}) =>
+  http<CargaMembro[]>('GET', '/metricas/carga-membros', { query: f })
+
+export const progressoProjetos = (f: { status?: StatusAtividade[] } = {}) =>
+  http<ProgressoProjeto[]>('GET', '/metricas/progresso-projetos', { query: f })
 
 // Posts
 

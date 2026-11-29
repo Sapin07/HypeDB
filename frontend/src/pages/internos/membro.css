@@ -1,0 +1,57 @@
+.voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 12px;
+    color: var(--text-2);
+    text-decoration: none;
+}
+
+.voltar:hover {
+    color: var(--accent-ink);
+}
+
+.page-header h1 .badge {
+    vertical-align: middle;
+    margin-left: 8px;
+}
+
+.membro-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.3fr);
+    gap: 16px;
+}
+
+.membro-grid .table-wrap {
+    box-shadow: none;
+}
+
+.membro-subtitulo {
+    margin: 20px 0 10px;
+}
+
+.membro-secao {
+    margin-top: 24px;
+}
+
+.membro-secao > h2 {
+    margin-bottom: 10px;
+}
+
+@media (max-width: 900px) {
+    .membro-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.setor-celula {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}

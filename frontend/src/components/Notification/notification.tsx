@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import './notification.css';
 
 type NotificationType = 'success' | 'error' | 'warning' | 'info';
@@ -24,7 +25,7 @@ function Notification({
                     onClick={onClose}
                     aria-label="Fechar notificação"
                 >
-                    ×
+                    <X size={16} />
                 </button>
             )}
 

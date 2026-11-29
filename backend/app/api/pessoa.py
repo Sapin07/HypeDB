@@ -40,15 +40,17 @@ router = APIRouter(tags=["pessoas"])
 async def buscar_pessoas(
     conn: Conn,
     q: str | None = None,
-    tipo: Literal["membro", "colaborador"] | None = None,
+    tipo: Literal["membro", "colaborador", "externo"] | None = None,
     status: StatusMembro | None = None,
     cidade: str | None = None,
     id_expertise: int | None = None,
+    sem_membros_atuais: bool = False,
     limit: int = 100,
     offset: int = 0,
 ) -> list[Pessoa]:
     return await PessoaService.search(
-        conn, q=q, tipo=tipo, status=status, cidade=cidade, id_expertise=id_expertise, limit=limit, offset=offset
+        conn, q=q, tipo=tipo, status=status, cidade=cidade, id_expertise=id_expertise,
+        sem_membros_atuais=sem_membros_atuais, limit=limit, offset=offset,
     )
 
 
@@ -104,6 +106,22 @@ async def remover_expertise_pessoa(conn: Conn, id_pessoa: int, id_expertise: int
 
 # Membro
 
+@router.get("/membros/quadro")
+async def quadro_membros(
+    conn: Conn,
+    id_setor: int | None = None,
+    id_cargo: int | None = None,
+    status: StatusMembro | None = None,
+    q: str | None = None,
+    limit: int = 200,
+    offset: int = 0,
+) -> list[dict]:
+    """Membros com setores/cargos atuais. Declarada antes de /membros/{id_pessoa}."""
+    return await MembroService.quadro(
+        conn, id_setor=id_setor, id_cargo=id_cargo, status=status, q=q, limit=limit, offset=offset
+    )
+
+
 @router.get("/membros")
 async def listar_membros(
     conn: Conn, status: StatusMembro | None = None, limit: int = 100, offset: int = 0
@@ -118,9 +136,10 @@ async def obter_membro(conn: Conn, id_pessoa: int) -> Membro:
 
 @router.post("/membros", status_code=201)
 async def criar_membro(conn: Conn, body: NovoMembro) -> Membro:
-    """Cria pessoa + membro na mesma transação."""
+    """Cria pessoa + membro + cargo inicial na mesma transação."""
     _, m = await MembroService.create_com_pessoa(
-        conn, body.pessoa.model_dump(exclude_unset=True), body.membro.model_dump(exclude_unset=True)
+        conn, body.pessoa.model_dump(exclude_unset=True), body.membro.model_dump(exclude_unset=True),
+        body.ocupa.model_dump(),
     )
     return m
 
@@ -159,6 +178,11 @@ async def criar_colaborador(conn: Conn, body: NovoColaborador) -> Colaborador:
         conn, body.pessoa.model_dump(exclude_unset=True), body.colaborador.model_dump(exclude_unset=True)
     )
     return c
+
+
+@router.post("/colaboradores/{id_pessoa}", status_code=201)
+async def tornar_colaborador(conn: Conn, id_pessoa: int, body: ColaboradorIn) -> Colaborador:
+    return await ColaboradorService.create(conn, {**body.model_dump(), "id_pessoa": id_pessoa})
 
 
 @router.put("/colaboradores/{id_pessoa}")

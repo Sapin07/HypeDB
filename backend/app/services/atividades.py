@@ -117,7 +117,7 @@ class AtividadeService:
         conn: AsyncConnection,
         *,
         subtipo: SubtipoAtividade | None = None,
-        status: StatusAtividade | None = None,
+        status: list[StatusAtividade] | None = None,
         de: date | None = None,
         ate: date | None = None,
         id_setor: int | None = None,
@@ -127,8 +127,8 @@ class AtividadeService:
     ) -> list[Atividade]:
         conds, params = [], []
         if status:
-            conds.append("a.status = %s")
-            params.append(status)
+            conds.append("a.status = ANY(CAST(%s AS status_atividade[]))")
+            params.append([str(x) for x in status])
         if de:
             conds.append("coalesce(a.data_fim, a.data_inicio) >= %s")
             params.append(de)

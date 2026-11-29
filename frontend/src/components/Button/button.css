@@ -1,109 +1,58 @@
-/* CONFIGURAÇÕES GERAIS */
 .button {
-    padding: 12px 24px;
-    border: 1px solid transparent;
-    border-radius: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 
-    font-size: 14px;
+    padding: 7px 14px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+
+    font: inherit;
     font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none; /* também vale para <Link> com a classe */
 
     cursor: pointer;
-    transition: 0.3s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-/* VARIANTS */
-
-/* PRIMARY */
-.button-primary {
-    border: none;
+.button-sm {
+    padding: 3px 10px;
+    font-size: 12px;
 }
 
-/* SECONDARY */
+.button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* PRINCIPAL: preenchido com a cor */
+.button-primary.button-orange { background: var(--accent); color: #fff; }
+.button-primary.button-orange:hover:not(:disabled) { background: #e85a0c; }
+.button-primary.button-black { background: var(--text); color: var(--surface); }
+.button-primary.button-red { background: var(--erro); color: #fff; }
+.button-primary.button-white { background: #fff; color: var(--accent-ink); }
+
+/* SECUNDÁRIO: neutro */
 .button-secondary {
-    background-color: #292929;
-    border: none;
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
 }
 
-/* OUTLINE */
-.button-outline {
-    background-color: transparent;
-    border: 1px solid currentColor;
+.button-secondary:hover:not(:disabled) {
+    background: var(--surface-2);
 }
 
-/* CORES */
+/* CONTORNADO: borda na cor */
+.button-outline { background: transparent; border-color: currentColor; }
+.button-outline.button-orange { color: var(--accent-ink); }
+.button-outline.button-black { color: var(--text); }
+.button-outline.button-white { color: #fff; }
+.button-outline.button-red { color: var(--erro); }
+.button-outline:hover:not(:disabled) { background: var(--surface-2); }
 
-/* ORANGE */
-.button-orange {
-    background-color: #ff6814;
-    color: white;
-}
-
-.button-orange.button-outline {
-    background-color: transparent;
-    color: #ff6814;
-}
-
-/* BLACK */
-.button-black {
-    background-color: #000000;
-    color: white;
-}
-
-.button-black.button-outline {
-    background-color: transparent;
-    color: black;
-}
-
-/* WHITE */
-.button-white {
-    background-color: #ffffff;
-    color: #ff6814;
-}
-
-.button-white.button-outline {
-    background-color: transparent;
-    color: white;
-}
-
-/* HOVER PRIMARY */
-.button-primary.button-orange:hover {
-    background-color: white;
-}
-
-.button-primary.button-black:hover {
-    background-color: #ff6814;
-}
-
-.button-primary.button-white:hover {
-    background-color: black;
-}
-
-/* HOVER SECONDARY */
-.button-orange.button-secondary:hover {
-    background-color: black;
-}
-
-.button-white.button-secondary:hover {
-    background-color: #ff6814;
-}
-
-.button-black.button-secondary:hover {
-    background-color: white;
-    color: black;
-}
-
-/* HOVER OUTLINE */
-.button-orange.button-outline:hover {
-    background-color: #ff6814;
-    color: white;
-}
-
-.button-black.button-outline:hover {
-    background-color: black;
-    color: white;
-}
-
-.button-white.button-outline:hover {
-    background-color: white;
-    color: #ff6814;
-}
+/* FANTASMA: só texto (ações em linha de tabela) */
+.button-ghost { background: transparent; color: var(--accent-ink); }
+.button-ghost.button-red { color: var(--erro); }
+.button-ghost:hover:not(:disabled) { background: var(--surface-2); }

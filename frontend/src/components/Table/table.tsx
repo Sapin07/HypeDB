@@ -1,56 +1,50 @@
+import type { ReactNode } from 'react';
 import './table.css';
 
-interface Coluna<T> {
+export interface Coluna<T> {
     titulo: string;
-    campo: keyof T;
+    render: (linha: T) => ReactNode;
+    numero?: boolean;
 }
 
 interface TableProps<T> {
     colunas: Coluna<T>[];
-    dados: T[];
+    linhas: T[] | undefined;
+    chave: (linha: T) => string | number;
+    loading?: boolean;
+    error?: Error;
+    vazio?: string;
 }
 
-function Table<T extends object>({
-    colunas,
-    dados
-}: TableProps<T>) {
+function Table<T>({ colunas, linhas, chave, loading, error, vazio = 'Nada encontrado.' }: TableProps<T>) {
+    const aviso = error
+        ? <span className="erro-texto">Erro ao carregar: {error.message}</span>
+        : !linhas && loading ? 'Carregando…'
+        : linhas?.length === 0 ? vazio
+        : null;
+
     return (
-        <div className="table-container">
-
-            <table className="custom-table">
-
+        <div className={`table-wrap ${loading && linhas ? 'table-atualizando' : ''}`}>
+            <table className="table">
                 <thead>
                     <tr>
-                        {colunas.map((coluna, index) => (
-                            <th key={index}>
-                                {coluna.titulo}
-                            </th>
+                        {colunas.map((c) => (
+                            <th key={c.titulo} className={c.numero ? 'num' : undefined}>{c.titulo}</th>
                         ))}
                     </tr>
                 </thead>
-
                 <tbody>
-                    {dados.length > 0 ? (
-                        dados.map((item, index) => (
-                            <tr key={index}>
-                                {colunas.map((coluna, colIndex) => (
-                                    <td key={colIndex}>
-                                        {String(item[coluna.campo] ?? '')}
-                                    </td>
-                                ))}
-                            </tr>
-                        ))
-                    ) : (
-                        <tr>
-                            <td colSpan={colunas.length}>
-                                Nenhum registro encontrado.
-                            </td>
+                    {aviso ? (
+                        <tr><td colSpan={colunas.length} className="table-aviso">{aviso}</td></tr>
+                    ) : linhas?.map((l) => (
+                        <tr key={chave(l)}>
+                            {colunas.map((c) => (
+                                <td key={c.titulo} className={c.numero ? 'num' : undefined}>{c.render(l)}</td>
+                            ))}
                         </tr>
-                    )}
+                    ))}
                 </tbody>
-
             </table>
-
         </div>
     );
 }

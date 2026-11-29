@@ -1,4 +1,5 @@
 from datetime import date
+from typing import Annotated
 
 from app.api.deps import Conn, ou_404
 from app.api.schemas.atividades import (
@@ -19,7 +20,7 @@ from app.services.atividades import (
     AtividadeService,
     ChamadaAEService,
 )
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 router = APIRouter(tags=["atividades"])
 
@@ -29,7 +30,7 @@ router = APIRouter(tags=["atividades"])
 async def buscar_atividades(
     conn: Conn,
     subtipo: SubtipoAtividade | None = None,
-    status: StatusAtividade | None = None,
+    status: Annotated[list[StatusAtividade] | None, Query()] = None,
     de: date | None = None,
     ate: date | None = None,
     id_setor: int | None = None,
