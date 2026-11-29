@@ -136,9 +136,10 @@ async def obter_membro(conn: Conn, id_pessoa: int) -> Membro:
 
 @router.post("/membros", status_code=201)
 async def criar_membro(conn: Conn, body: NovoMembro) -> Membro:
-    """Cria pessoa + membro na mesma transação."""
+    """Cria pessoa + membro + cargo inicial na mesma transação."""
     _, m = await MembroService.create_com_pessoa(
-        conn, body.pessoa.model_dump(exclude_unset=True), body.membro.model_dump(exclude_unset=True)
+        conn, body.pessoa.model_dump(exclude_unset=True), body.membro.model_dump(exclude_unset=True),
+        body.ocupa.model_dump(),
     )
     return m
 
@@ -177,6 +178,11 @@ async def criar_colaborador(conn: Conn, body: NovoColaborador) -> Colaborador:
         conn, body.pessoa.model_dump(exclude_unset=True), body.colaborador.model_dump(exclude_unset=True)
     )
     return c
+
+
+@router.post("/colaboradores/{id_pessoa}", status_code=201)
+async def tornar_colaborador(conn: Conn, id_pessoa: int, body: ColaboradorIn) -> Colaborador:
+    return await ColaboradorService.create(conn, {**body.model_dump(), "id_pessoa": id_pessoa})
 
 
 @router.put("/colaboradores/{id_pessoa}")

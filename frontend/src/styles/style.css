@@ -32,6 +32,9 @@
   --series-2: #f47230;
   --series-3: #00b894;
   --grid: #ececee;
+  /* Divergente (polaridade): polo positivo = --series-1, negativo abaixo, meio cinza neutro (validado no skill dataviz) */
+  --div-neg: #ec4647;
+  --neutro: #d4d4d8;
 
   --radius: 8px;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06);
@@ -70,6 +73,8 @@
     --series-2: #e76624;
     --series-3: #00a888;
     --grid: #2a2a2e;
+    --div-neg: #f05a5a;
+    --neutro: #4a4a50;
 
     --shadow: none;
   }
@@ -221,4 +226,70 @@ a:focus-visible {
 
 .form .inteiro {
   grid-column: 1 / -1;
+}
+
+/* Formulários (FormDialog) e títulos com ação ao lado */
+.form-secao {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.form textarea,
+.form select,
+.form input {
+  font: inherit;
+}
+
+.titulo-com-acao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.acoes-linha {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.pilula-remover {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  border: none;
+  background: none;
+  padding: 0 0 0 2px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.pilula-remover:hover {
+  color: var(--erro);
+}
+
+.form .checks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.form .checks legend {
+  width: 100%;
+  padding: 0 0 4px;
+}
+
+.form .checks label,
+.form label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-size: 13px;
 }

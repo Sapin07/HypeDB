@@ -27,3 +27,7 @@
 .atividade-detalhe .table-wrap {
     box-shadow: none;
 }
+
+.atividade-acoes {
+    margin-left: auto;
+}

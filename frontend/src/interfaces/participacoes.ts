@@ -59,6 +59,8 @@ export interface AtuacaoPorPapel {
 }
 
 export interface ParticipanteAtividade {
+  id_participacao: number
+  data_inscricao: ISODate
   id_pessoa: number
   nome: string
   email: string | null

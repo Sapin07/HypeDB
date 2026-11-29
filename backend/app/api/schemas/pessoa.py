@@ -33,9 +33,15 @@ class ColaboradorIn(BaseModel):
     link_lattes_linkedin: str | None = None
 
 
+class CargoInicial(BaseModel):
+    id_setor: int
+    id_cargo: int
+
+
 class NovoMembro(BaseModel):
     pessoa: PessoaIn
     membro: MembroIn
+    ocupa: CargoInicial
 
 
 class NovoColaborador(BaseModel):

@@ -1,0 +1,25 @@
+.progresso {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.progresso-barra {
+    width: 80px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--surface-2);
+    overflow: hidden;
+}
+
+.progresso-barra span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--series-1);
+}
+
+.metricas-graficos {
+    margin-bottom: 16px;
+}

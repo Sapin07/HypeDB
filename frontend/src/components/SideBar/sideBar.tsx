@@ -1,4 +1,4 @@
-import { Building, CalendarDays, ChartColumn, Globe, Users, type LucideIcon } from 'lucide-react';
+import { Building, CalendarDays, ChartColumn, ChartNoAxesCombined, Database, Globe, Users, type LucideIcon } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router';
 import logoHype from '../../assets/logo_original_com_fundo.png';
 import './sideBar.css';
@@ -10,6 +10,8 @@ const SECOES: { titulo: string; itens: { para: string; rotulo: string; icone: Lu
             { para: '/internos/setores', rotulo: 'Setores', icone: Building, tambem: '/internos/membros' },
             { para: '/internos/atividades', rotulo: 'Atividades', icone: CalendarDays },
             { para: '/internos/social', rotulo: 'Social', icone: ChartColumn },
+            { para: '/internos/metricas', rotulo: 'Métricas', icone: ChartNoAxesCombined },
+            { para: '/internos/cadastros', rotulo: 'Cadastros', icone: Database },
         ],
     },
     {
@@ -17,6 +19,7 @@ const SECOES: { titulo: string; itens: { para: string; rotulo: string; icone: Lu
         itens: [
             { para: '/externos/pessoas', rotulo: 'Pessoas', icone: Users },
             { para: '/externos/atividades', rotulo: 'Atividades abertas', icone: Globe },
+            { para: '/externos/metricas', rotulo: 'Métricas', icone: ChartNoAxesCombined },
         ],
     },
 ];

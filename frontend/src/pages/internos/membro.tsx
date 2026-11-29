@@ -1,9 +1,8 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import Badge from '../../components/Badge/badge';
 import Button from '../../components/Button/button';
-import Dialog from '../../components/Dialog/dialog';
 import PageHeader from '../../components/PageHeader/pageHeader';
 import SetorLogo from '../../components/SetorLogo/setorLogo';
 import Table from '../../components/Table/table';
@@ -13,8 +12,12 @@ import { useCargos, useOcupa, useSetores } from '../../hooks/setores';
 import { useTarefas } from '../../hooks/tarefas';
 import { ApiError } from '../../services/api';
 import type { Ocupa } from '../../interfaces/setores';
-import { desligarMembro } from '../../services/pessoa';
-import { transferirOcupa } from '../../services/setores';
+import type { Tarefa } from '../../interfaces/tarefas';
+import { removerExpertisePessoa } from '../../services/pessoa';
+import { concluirTarefa, removerTarefa } from '../../services/tarefas';
+import { DesligarDialog, EncerrarCargoDialog, ExpertiseDialog, NovoCargoDialog, TransferirDialog } from '../dialogs/membro';
+import { EditarMembroDialog } from '../dialogs/pessoa';
+import { TarefaDialog } from '../dialogs/tarefa';
 import { data, hoje, numero, texto } from '../../utils/formato';
 import './membro.css';
 
@@ -29,8 +32,12 @@ function Membro() {
     const expertises = useExpertises();
     const tarefas = useTarefas({ id_membro: id });
     const historico = useHistoricoPessoa(id, { limit: 200 });
-    const [desligando, setDesligando] = useState(false);
-    const [transferindo, setTransferindo] = useState<Ocupa>();
+    const [aberto, setAberto] = useState<
+        | { tipo: 'editar' | 'desligar' | 'novo-cargo' | 'expertise' | 'nova-tarefa' }
+        | { tipo: 'transferir' | 'encerrar'; ocupa: Ocupa }
+        | { tipo: 'tarefa'; tarefa: Tarefa }
+    >();
+    const fechar = () => setAberto(undefined);
 
     const erro = pessoa.error ?? membro.error;
     if (erro) {
@@ -50,6 +57,16 @@ function Membro() {
     const nomeExpertise = (idExp: number) => expertises.data?.find((e) => e.id_expertise === idExp)?.nome ?? `#${idExp}`;
     // Nome do projeto da tarefa: vem do histórico de participações (quem tem tarefa participa do projeto)
     const nomeAtividade = (idAtv: number) => historico.data?.find((h) => h.id_atividade === idAtv)?.atividade ?? `Projeto #${idAtv}`;
+    const projetos = [...new Map((historico.data ?? [])
+        .filter((h) => h.subtipo === 'PROJETO' && h.status_atividade !== 'concluida' && h.status_atividade !== 'cancelada')
+        .map((h) => [h.id_atividade, { id: h.id_atividade, nome: h.atividade }])).values()];
+    const apagarTarefa = async (t: Tarefa) => {
+        if (!confirm(`Apagar a tarefa "${t.titulo}"?`)) return;
+        await removerTarefa(t.id_tarefa);
+        tarefas.reload();
+    };
+    const nomes = { setores: setores.data ?? [], cargos: cargos.data ?? [] };
+    const salvoCargos = () => { fechar(); cargosOcupados.reload(); };
     const atrasada = (prazo: string | null, status: string) => !!prazo && prazo < hoje() && status !== 'concluida';
 
     return (
@@ -58,9 +75,12 @@ function Membro() {
             <PageHeader
                 titulo={<>{p.nome} <Badge valor={m.status} /></>}
                 subtitulo={[m.curso_graduacao, m.nusp && `NUSP ${m.nusp}`].filter(Boolean).join(' · ') || undefined}
-                acoes={m.status !== 'ex-membro' && (
-                    <Button variant="outline" color="red" onClick={() => setDesligando(true)}>Desligar</Button>
-                )}
+                acoes={<>
+                    <Button variant="secondary" onClick={() => setAberto({ tipo: 'editar' })}>Editar</Button>
+                    {m.status !== 'ex-membro' && (
+                        <Button variant="outline" color="red" onClick={() => setAberto({ tipo: 'desligar' })}>Desligar</Button>
+                    )}
+                </>}
             />
 
             <div className="membro-grid">
@@ -82,7 +102,10 @@ function Membro() {
                 </section>
 
                 <section className="card">
-                    <h2>Cargos</h2>
+                    <h2 className="titulo-com-acao">
+                        Cargos
+                        {m.status !== 'ex-membro' && <Button variant="ghost" size="sm" onClick={() => setAberto({ tipo: 'novo-cargo' })}>Novo cargo</Button>}
+                    </h2>
                     <Table
                         colunas={[
                             { titulo: 'Setor', render: (o) => <span className="setor-celula"><SetorLogo nome={nomeSetor(o.id_setor)} />{nomeSetor(o.id_setor)}</span> },
@@ -92,7 +115,10 @@ function Membro() {
                             {
                                 titulo: '',
                                 render: (o) => !o.data_fim && m.status !== 'ex-membro' && (
-                                    <Button variant="ghost" size="sm" onClick={() => setTransferindo(o)}>Transferir</Button>
+                                    <span className="acoes-linha">
+                                        <Button variant="ghost" size="sm" onClick={() => setAberto({ tipo: 'transferir', ocupa: o })}>Transferir</Button>
+                                        <Button variant="ghost" size="sm" color="red" onClick={() => setAberto({ tipo: 'encerrar', ocupa: o })}>Encerrar</Button>
+                                    </span>
                                 ),
                             },
                         ]}
@@ -103,12 +129,23 @@ function Membro() {
                         vazio="Nunca ocupou cargo."
                     />
 
-                    <h2 className="membro-subtitulo">Expertises</h2>
+                    <h2 className="membro-subtitulo titulo-com-acao">
+                        Expertises
+                        <Button variant="ghost" size="sm" onClick={() => setAberto({ tipo: 'expertise' })}>Adicionar</Button>
+                    </h2>
                     {expertisesPessoa.data?.length ? (
                         <div className="pilulas">
                             {expertisesPessoa.data.map((e) => (
                                 <span key={e.id_expertise} className="pilula">
                                     {nomeExpertise(e.id_expertise)}{e.nivel != null && ` · nível ${e.nivel}`}
+                                    <button
+                                        type="button"
+                                        className="pilula-remover"
+                                        aria-label={`Remover ${nomeExpertise(e.id_expertise)}`}
+                                        onClick={async () => { await removerExpertisePessoa(id, e.id_expertise); expertisesPessoa.reload(); }}
+                                    >
+                                        <X size={12} />
+                                    </button>
                                 </span>
                             ))}
                         </div>
@@ -119,7 +156,10 @@ function Membro() {
             </div>
 
             <section className="membro-secao">
-                <h2>Tarefas</h2>
+                <h2 className="titulo-com-acao">
+                    Tarefas
+                    {projetos.length > 0 && <Button variant="ghost" size="sm" onClick={() => setAberto({ tipo: 'nova-tarefa' })}>Nova tarefa</Button>}
+                </h2>
                 <Table
                     colunas={[
                         { titulo: 'Tarefa', render: (t) => <span className="cel-principal">{t.titulo}</span> },
@@ -127,6 +167,18 @@ function Membro() {
                         { titulo: 'Prazo', render: (t) => data(t.prazo), numero: true },
                         { titulo: 'Status', render: (t) => <Badge valor={atrasada(t.prazo, t.status) ? 'atrasada' : t.status} /> },
                         { titulo: 'Concluída em', render: (t) => data(t.data_conclusao), numero: true },
+                        {
+                            titulo: '',
+                            render: (t) => (
+                                <span className="acoes-linha">
+                                    {t.status !== 'concluida' && (
+                                        <Button variant="ghost" size="sm" onClick={async () => { await concluirTarefa(t.id_tarefa); tarefas.reload(); }}>Concluir</Button>
+                                    )}
+                                    <Button variant="ghost" size="sm" onClick={() => setAberto({ tipo: 'tarefa', tarefa: t })}>Editar</Button>
+                                    <Button variant="ghost" size="sm" color="red" onClick={() => apagarTarefa(t)}>Apagar</Button>
+                                </span>
+                            ),
+                        },
                     ]}
                     linhas={tarefas.data}
                     chave={(t) => t.id_tarefa}
@@ -156,158 +208,33 @@ function Membro() {
                 />
             </section>
 
-            <TransferirDialog
-                atual={transferindo}
-                nomeSetor={nomeSetor}
-                nomeCargo={nomeCargo}
-                setores={setores.data ?? []}
-                cargos={cargos.data ?? []}
-                onFechar={() => setTransferindo(undefined)}
-                onTransferido={() => { setTransferindo(undefined); cargosOcupados.reload(); }}
-            />
-
-            <DesligarDialog
-                aberto={desligando}
-                idPessoa={id}
-                onFechar={() => setDesligando(false)}
-                onDesligado={() => { setDesligando(false); membro.reload(); cargosOcupados.reload(); }}
-            />
-        </>
-    );
-}
-
-function TransferirDialog({ atual, nomeSetor, nomeCargo, setores, cargos, onFechar, onTransferido }: {
-    atual: Ocupa | undefined;
-    nomeSetor: (id: number) => string;
-    nomeCargo: (id: number) => string;
-    setores: { id_setor: number; nome: string }[];
-    cargos: { id_cargo: number; nome: string }[];
-    onFechar: () => void;
-    onTransferido: () => void;
-}) {
-    return (
-        <Dialog aberto={!!atual} onFechar={onFechar} titulo="Transferir de setor ou cargo">
-            {atual && (
-                <FormTransferencia
-                    key={`${atual.id_setor}-${atual.data_inicio}`}
-                    atual={atual}
-                    nomeSetor={nomeSetor}
-                    nomeCargo={nomeCargo}
-                    setores={setores}
-                    cargos={cargos}
-                    onFechar={onFechar}
-                    onTransferido={onTransferido}
+            {aberto?.tipo === 'editar' && (
+                <EditarMembroDialog pessoa={p} membro={m} onFechar={fechar} onSalvo={() => { fechar(); pessoa.reload(); membro.reload(); }} />
+            )}
+            {aberto?.tipo === 'desligar' && (
+                <DesligarDialog idPessoa={id} onFechar={fechar} onSalvo={() => { fechar(); membro.reload(); cargosOcupados.reload(); }} />
+            )}
+            {aberto?.tipo === 'novo-cargo' && <NovoCargoDialog idMembro={id} {...nomes} onFechar={fechar} onSalvo={salvoCargos} />}
+            {aberto?.tipo === 'transferir' && <TransferirDialog atual={aberto.ocupa} {...nomes} onFechar={fechar} onSalvo={salvoCargos} />}
+            {aberto?.tipo === 'encerrar' && <EncerrarCargoDialog atual={aberto.ocupa} {...nomes} onFechar={fechar} onSalvo={salvoCargos} />}
+            {aberto?.tipo === 'expertise' && (
+                <ExpertiseDialog
+                    idPessoa={id}
+                    jaTem={expertisesPessoa.data?.map((e) => e.id_expertise) ?? []}
+                    onFechar={fechar}
+                    onSalvo={() => { fechar(); expertisesPessoa.reload(); }}
                 />
             )}
-        </Dialog>
-    );
-}
-
-function FormTransferencia({ atual, nomeSetor, nomeCargo, setores, cargos, onFechar, onTransferido }: {
-    atual: Ocupa;
-    nomeSetor: (id: number) => string;
-    nomeCargo: (id: number) => string;
-    setores: { id_setor: number; nome: string }[];
-    cargos: { id_cargo: number; nome: string }[];
-    onFechar: () => void;
-    onTransferido: () => void;
-}) {
-    const [idSetor, setIdSetor] = useState(String(atual.id_setor));
-    const [idCargo, setIdCargo] = useState(String(atual.id_cargo));
-    const [dataTroca, setDataTroca] = useState(hoje());
-    const [erro, setErro] = useState<string>();
-    const [salvando, setSalvando] = useState(false);
-    const igual = Number(idSetor) === atual.id_setor && Number(idCargo) === atual.id_cargo;
-
-    const confirmar = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setSalvando(true);
-        setErro(undefined);
-        try {
-            await transferirOcupa(atual, { id_setor: Number(idSetor), id_cargo: Number(idCargo), data: dataTroca });
-            onTransferido();
-        } catch (err) {
-            setErro((err as Error).message);
-        } finally {
-            setSalvando(false);
-        }
-    };
-
-    return (
-        <form className="form" onSubmit={confirmar}>
-            <p className="inteiro muted">
-                Atual: <strong>{nomeSetor(atual.id_setor)} · {nomeCargo(atual.id_cargo)}</strong> desde {data(atual.data_inicio)}.
-                O cargo atual termina na véspera da data da transferência.
-            </p>
-            <label>
-                Novo setor
-                <select value={idSetor} onChange={(e) => setIdSetor(e.target.value)}>
-                    {setores.map((s) => <option key={s.id_setor} value={s.id_setor}>{s.nome}</option>)}
-                </select>
-            </label>
-            <label>
-                Cargo
-                <select value={idCargo} onChange={(e) => setIdCargo(e.target.value)}>
-                    {cargos.map((c) => <option key={c.id_cargo} value={c.id_cargo}>{c.nome}</option>)}
-                </select>
-            </label>
-            <label className="inteiro">
-                A partir de
-                <input type="date" required min={atual.data_inicio} value={dataTroca} onChange={(e) => setDataTroca(e.target.value)} />
-            </label>
-            {erro && <p className="erro-texto inteiro">{erro}</p>}
-            <div className="inteiro form-acoes">
-                <Button variant="secondary" onClick={onFechar}>Cancelar</Button>
-                <Button type="submit" disabled={salvando || igual || !dataTroca}>Transferir</Button>
-            </div>
-        </form>
-    );
-}
-
-function DesligarDialog({ aberto, idPessoa, onFechar, onDesligado }: {
-    aberto: boolean; idPessoa: number; onFechar: () => void; onDesligado: () => void;
-}) {
-    const [dataSaida, setDataSaida] = useState(hoje());
-    const [motivo, setMotivo] = useState('');
-    const [erro, setErro] = useState<string>();
-    const [salvando, setSalvando] = useState(false);
-
-    const confirmar = async () => {
-        setSalvando(true);
-        setErro(undefined);
-        try {
-            await desligarMembro(idPessoa, dataSaida, motivo || undefined);
-            onDesligado();
-        } catch (e) {
-            setErro((e as Error).message);
-        } finally {
-            setSalvando(false);
-        }
-    };
-
-    return (
-        <Dialog
-            aberto={aberto}
-            onFechar={onFechar}
-            titulo="Desligar membro"
-            acoes={<>
-                <Button variant="secondary" onClick={onFechar}>Cancelar</Button>
-                <Button color="red" disabled={salvando || !dataSaida} onClick={confirmar}>Desligar</Button>
-            </>}
-        >
-            <div className="form">
-                <p className="inteiro muted">O membro vira ex-membro e os cargos em aberto terminam na data de saída.</p>
-                <label className="inteiro">
-                    Data de saída
-                    <input type="date" value={dataSaida} onChange={(e) => setDataSaida(e.target.value)} />
-                </label>
-                <label className="inteiro">
-                    Motivo
-                    <textarea rows={3} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
-                </label>
-                {erro && <p className="erro-texto inteiro">{erro}</p>}
-            </div>
-        </Dialog>
+            {(aberto?.tipo === 'nova-tarefa' || aberto?.tipo === 'tarefa') && (
+                <TarefaDialog
+                    tarefa={aberto.tipo === 'tarefa' ? aberto.tarefa : undefined}
+                    idMembro={id}
+                    projetos={aberto.tipo === 'tarefa' ? [{ id: aberto.tarefa.id_atividade, nome: nomeAtividade(aberto.tarefa.id_atividade) }, ...projetos] : projetos}
+                    onFechar={fechar}
+                    onSalvo={() => { fechar(); tarefas.reload(); }}
+                />
+            )}
+        </>
     );
 }
 

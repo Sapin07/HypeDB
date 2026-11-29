@@ -14,12 +14,10 @@ import type { ISODate } from '../../interfaces/comum';
 import type { MetricasPorMes, MetricasPorRede } from '../../interfaces/posts';
 import type { Post } from '../../interfaces/posts';
 import { removerPost } from '../../services/posts';
-import { compacto, data, numero, pct } from '../../utils/formato';
+import { compacto, data, mesCurto, numero, pct, proximoMes } from '../../utils/formato';
 import PostDialog from './post-dialog';
 import './social.css';
 
-// Paleta validada para até 3 séries em qualquer combinação (skill dataviz); hoje são 3 redes.
-// ponytail: rede além da 3ª fica cinza; se surgirem mais redes, agrupar em "outras".
 const CORES = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)'];
 
 function Social() {
@@ -201,10 +199,6 @@ function totais(redes: MetricasPorRede[]) {
     return { ...t, taxa: t.visualizacoes ? (100 * t.engajamento) / t.visualizacoes : null };
 }
 
-/**
- * Linhas (mes, rede) → um ponto por período com uma chave por rede; período sem post entra com 0.
- * Acima de 24 meses agrupa por trimestre: mês a mês com poucos posts vira só pico e zero.
- */
 function serieTemporal(linhas: MetricasPorMes[]) {
     const vazio = { pontos: [], trimestral: false, rotulo: mesCurto };
     if (!linhas.length) return vazio;
@@ -233,12 +227,5 @@ function serieTemporal(linhas: MetricasPorMes[]) {
 
 const triCurto = (mes: string) => (mes ? `${Math.floor((Number(mes.slice(5, 7)) - 1) / 3) + 1}º tri/${mes.slice(2, 4)}` : '');
 
-const proximoMes = (mes: string) => {
-    const [a, m] = mes.split('-').map(Number);
-    return m === 12 ? `${a + 1}-01` : `${a}-${String(m + 1).padStart(2, '0')}`;
-};
-
-const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-const mesCurto = (mes: string) => (mes ? `${MESES[Number(mes.slice(5, 7)) - 1]}/${mes.slice(2, 4)}` : '');
 
 export default Social;

@@ -44,8 +44,9 @@ export const quadroMembros = (
 export const listarMembros = (f: { status?: StatusMembro } & Paginacao = {}) =>
   http<Membro[]>('GET', '/membros', { query: f })
 export const obterMembro = (id: number) => http<Membro>('GET', `/membros/${id}`)
-export const criarMembro = (pessoa: PessoaIn, membro: MembroIn) =>
-  http<Membro>('POST', '/membros', { body: { pessoa, membro } })
+/** Pessoa + membro + cargo inicial (começa na data de entrada), numa transação. */
+export const criarMembro = (pessoa: PessoaIn, membro: MembroIn, ocupa: { id_setor: number; id_cargo: number }) =>
+  http<Membro>('POST', '/membros', { body: { pessoa, membro, ocupa } })
 export const atualizarMembro = (id: number, body: MembroIn) => http<Membro>('PUT', `/membros/${id}`, { body })
 export const desligarMembro = (id: number, data_saida: ISODate, motivo?: string) =>
   http<Membro>('POST', `/membros/${id}/desligar`, { body: { data_saida, motivo } })
@@ -57,6 +58,9 @@ export const listarColaboradores = (f: Paginacao = {}) => http<Colaborador[]>('G
 export const obterColaborador = (id: number) => http<Colaborador>('GET', `/colaboradores/${id}`)
 export const criarColaborador = (pessoa: PessoaIn, colaborador: ColaboradorIn) =>
   http<Colaborador>('POST', '/colaboradores', { body: { pessoa, colaborador } })
+/** Pessoa já cadastrada passa a ser colaboradora. */
+export const tornarColaborador = (idPessoa: number, body: ColaboradorIn = {}) =>
+  http<Colaborador>('POST', `/colaboradores/${idPessoa}`, { body })
 export const atualizarColaborador = (id: number, body: ColaboradorIn) =>
   http<Colaborador>('PUT', `/colaboradores/${id}`, { body })
 export const removerColaborador = (id: number) => http<void>('DELETE', `/colaboradores/${id}`)

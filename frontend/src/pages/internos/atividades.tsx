@@ -11,6 +11,7 @@ import { useAtividades } from '../../hooks/atividades';
 import { useSetores } from '../../hooks/setores';
 import type { Atividade, StatusAtividade, SubtipoAtividade } from '../../interfaces/atividades';
 import { data } from '../../utils/formato';
+import { AtividadeDialog } from '../dialogs/atividade';
 
 const TABS: { id: SubtipoAtividade | 'todas'; rotulo: string }[] = [
     { id: 'todas', rotulo: 'Todas' },
@@ -28,6 +29,7 @@ function Atividades() {
     const [status, setStatus] = useState<StatusAtividade | ''>('');
     const [idSetor, setIdSetor] = useState('');
     const [aberta, setAberta] = useState<Atividade>();
+    const [nova, setNova] = useState(false);
     const setores = useSetores();
 
     const atividades = useAtividades({
@@ -40,7 +42,11 @@ function Atividades() {
 
     return (
         <>
-            <PageHeader titulo="Atividades" subtitulo="Projetos, reuniões, atividades de setor, eventos e AEX do Hype" />
+            <PageHeader
+                titulo="Atividades"
+                subtitulo="Projetos, reuniões, atividades de setor, eventos e AEX do Hype"
+                acoes={<Button onClick={() => setNova(true)}>Nova atividade</Button>}
+            />
             <Tabs tabs={TABS} valor={tab} onChange={(id) => setParams({ tab: id })} />
             <div className="filtros">
                 <label>
@@ -85,8 +91,21 @@ function Atividades() {
                 vazio="Nenhuma atividade no recorte."
             />
             <Dialog aberto={!!aberta} onFechar={() => setAberta(undefined)} titulo={aberta?.nome} largo>
-                {aberta && <AtividadeDetalhe id={aberta.id_atividade} />}
+                {aberta && (
+                    <AtividadeDetalhe
+                        id={aberta.id_atividade}
+                        editavel
+                        onAlterada={(apagada) => { if (apagada) setAberta(undefined); atividades.reload(); }}
+                    />
+                )}
             </Dialog>
+            {nova && (
+                <AtividadeDialog
+                    subtipoInicial={tab === 'todas' ? undefined : tab}
+                    onFechar={() => setNova(false)}
+                    onSalvo={() => { setNova(false); atividades.reload(); }}
+                />
+            )}
         </>
     );
 }

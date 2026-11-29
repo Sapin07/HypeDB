@@ -14,6 +14,7 @@ from app.models.pessoa import (
 )
 from app.services.crud import CrudService
 from app.services.db import execute, fetch_all
+from app.services.setores import OcupaService
 
 
 class PessoaService(CrudService[Pessoa]):
@@ -108,13 +109,16 @@ class MembroService(CrudService[Membro]):
 
     @staticmethod
     async def create_com_pessoa(
-        conn: AsyncConnection, pessoa: dict, membro: dict
+        conn: AsyncConnection, pessoa: dict, membro: dict, ocupa: dict
     ) -> tuple[Pessoa, Membro]:
+        """Pessoa + membro + cargo inicial (começa na data de entrada): todo membro tem setor."""
         async with conn.transaction():
             p = await PessoaService.create(conn, pessoa)
-            return p, await MembroService.create(
-                conn, {**membro, "id_pessoa": p.id_pessoa}
+            m = await MembroService.create(conn, {**membro, "id_pessoa": p.id_pessoa})
+            await OcupaService.create(
+                conn, {**ocupa, "id_membro": p.id_pessoa, "data_inicio": m.data_entrada}
             )
+            return p, m
 
     @staticmethod
     async def desligar(

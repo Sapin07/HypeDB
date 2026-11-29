@@ -1,0 +1,22 @@
+.cadastros-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 24px;
+    align-items: start;
+}
+
+.cadastro-titulo {
+    margin-bottom: 10px;
+}
+
+.cadastros-grid .pequeno {
+    margin-top: 6px;
+}
+
+.valor-despesa {
+    color: var(--erro);
+}
+
+.vinculos-add {
+    margin: 16px 0 0;
+}

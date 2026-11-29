@@ -10,6 +10,7 @@ import type { PessoaPorExpertise, VinculoPessoa } from '../interfaces/pessoa'
 import type { MetricasPorAtividade, MetricasPorMes, MetricasPorRede, TopPost } from '../interfaces/posts'
 import type { RequisitoDemandado } from '../interfaces/requisitos'
 import type { AtuacaoPorCargo } from '../interfaces/setores'
+import type { CargaMembro, ProgressoProjeto } from '../interfaces/tarefas'
 import { http } from './api'
 
 type Periodo = { de?: ISODate; ate?: ISODate }
@@ -41,6 +42,7 @@ export const maisParticipativos = (
     subtipo?: SubtipoAtividade
     id_setor?: number
     metrica?: MetricaRanking
+    categoria?: 'membro' | 'colaborador' | 'externo'
     limite?: number
   } = {},
 ) => http<MaisParticipativos[]>('GET', '/metricas/mais-participativos', { query: f })
@@ -62,6 +64,14 @@ export const atuacaoPorCargo = (
 export const pessoasPorExpertise = (
   f: { id_area?: number; id_expertise?: number; vinculo?: VinculoPessoa; limit?: number; offset?: number },
 ) => http<PessoaPorExpertise[]>('GET', '/metricas/pessoas-por-expertise', { query: f })
+
+// Tarefas e projetos
+
+export const cargaMembros = (f: Periodo & { id_setor?: number } = {}) =>
+  http<CargaMembro[]>('GET', '/metricas/carga-membros', { query: f })
+
+export const progressoProjetos = (f: { status?: StatusAtividade[] } = {}) =>
+  http<ProgressoProjeto[]>('GET', '/metricas/progresso-projetos', { query: f })
 
 // Posts
 

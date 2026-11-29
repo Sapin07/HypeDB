@@ -30,12 +30,12 @@ SETORES = {
     "AEX": "Coordenação das atividades de extensão (só diretores)",
 }
 PAPEIS = {
-    "Diretor": "Planeja a atividade",
-    "Supervisor": "Supervisiona a execução",
-    "Membro": "Executa as atividades",
-    "Participante": "Público da atividade",
-    "ParticipanteAEX": "Equipe que constrói e ministra a AEX",
+    # Papel na atividade; Diretor/Membro são cargos de setor (tabela cargo), não papéis
+    "Supervisor": "Orienta o projeto ou a atividade",
+    "Organizador": "Membro que conduz o evento, a reunião ou a atividade do setor",
+    "Instrutor": "Equipe que constrói e ministra a AEX",
     "Palestrante": "Apresenta conteúdo",
+    "Participante": "Integrante da equipe ou público da atividade",
 }
 # O Hype é um grupo de extensão em Dados e IA: áreas, requisitos e temas giram em torno disso
 AREAS = {
@@ -408,31 +408,37 @@ class Inscricoes:
         self.registradas: set[tuple] = set()
         self.com_certificado: list[tuple[int, Decimal, date]] = []  # (id_participacao, horas, fim da atividade)
 
-    def inscrever(self, id_pessoa: int, atividade: Atividade, papel: str, horas_previstas: int) -> None:
+    def inscrever(self, id_pessoa: int, atividade: Atividade, papel: str, horas_previstas: int) -> bool:
+        """Devolve se a inscrição ficou válida (não desistente nem cancelada)."""
         if (id_pessoa, atividade.id, papel) in self.registradas:
-            return
+            return False
         self.registradas.add((id_pessoa, atividade.id, papel))
+        situacao = situacao_da_participacao(atividade.status, horas_previstas)
+        # Quem conduz a atividade não desiste nem cancela (só sai se a atividade for cancelada)
+        while papel != "Participante" and atividade.status != "cancelada" and situacao["status"] in ("desistente", "cancelado"):
+            situacao = situacao_da_participacao(atividade.status, horas_previstas)
         linha = {"id_pessoa": id_pessoa, "id_atividade": atividade.id, "id_papel": self.papel[papel],
-                 "data_inscricao": atividade.inicio - timedelta(days=R.randint(1, 30)),
-                 **situacao_da_participacao(atividade.status, horas_previstas)}
+                 "data_inscricao": atividade.inicio - timedelta(days=R.randint(1, 30)), **situacao}
         id_participacao = inserir(self.cur, "participacao", linha, "id_participacao")
         if linha.get("concluiu") and papel in ("Participante", "Palestrante"):
             self.com_certificado.append((id_participacao, linha["horas"], atividade.fim))
+        return linha["status"] not in ("desistente", "cancelado")
 
 
 def inscrever_equipe_do_projeto(insc: Inscricoes, projeto: Atividade, disponiveis: list[int]) -> list[int]:
-    """1 diretor, 1 supervisor e o resto membros. Devolve os membros (quem pega tarefa)."""
+    """1 supervisor e o resto participantes. Devolve os participantes que seguem no projeto (quem pega tarefa)."""
     equipe = R.sample(disponiveis, min(len(disponiveis), R.randint(4, 8)))
-    for id_pessoa, papel in zip(equipe, ["Diretor", "Supervisor"] + ["Membro"] * len(equipe)):
-        insc.inscrever(id_pessoa, projeto, papel, 40)
-    return equipe[2:]
+    papeis = ["Supervisor"] + ["Participante"] * len(equipe)
+    validos = [p for p, papel in zip(equipe, papeis) if insc.inscrever(p, projeto, papel, 40)]
+    return [p for p in validos if p != equipe[0]]
 
 
 def inscrever_membros_internos(insc: Inscricoes, atividade: Atividade, disponiveis: list[int]) -> None:
     """Reuniões e atividades de setor: só membros (RN04)."""
     horas = 2 if atividade.subtipo == "REUNIAO" else 8
-    for id_pessoa in R.sample(disponiveis, min(len(disponiveis), R.randint(4, 12))):
-        insc.inscrever(id_pessoa, atividade, "Membro", horas)
+    presentes = R.sample(disponiveis, min(len(disponiveis), R.randint(4, 12)))
+    for id_pessoa, papel in zip(presentes, ["Organizador"] + ["Participante"] * len(presentes)):
+        insc.inscrever(id_pessoa, atividade, papel, horas)
 
 
 def inscrever_publico_do_evento(insc: Inscricoes, evento: Atividade, disponiveis: list[int],
@@ -442,17 +448,16 @@ def inscrever_publico_do_evento(insc: Inscricoes, evento: Atividade, disponiveis
     for id_pessoa in palestrantes:
         insc.inscrever(id_pessoa, evento, "Palestrante", 4)
     insc.inscrever(palestrantes[0], evento, "Participante", 4)  # mesma pessoa em dois papéis
-    insc.inscrever(R.choice(disponiveis), evento, "Membro", 6)  # organizador
+    insc.inscrever(R.choice(disponiveis), evento, "Organizador", 6)
     for id_pessoa in publico:
         insc.inscrever(id_pessoa, evento, "Participante", 4)
 
 
 def inscrever_turma_da_aex(insc: Inscricoes, oferecimento: Atividade, disponiveis: list[int],
                            colaboradores: list[int], externos: list[int]) -> None:
-    """Equipe (ParticipanteAEX) + público (Participante), em sua maioria da comunidade externa."""
     equipe = R.sample(disponiveis, R.randint(2, 5))
     for id_pessoa in equipe:
-        insc.inscrever(id_pessoa, oferecimento, "ParticipanteAEX", 30)
+        insc.inscrever(id_pessoa, oferecimento, "Instrutor", 30)
     insc.inscrever(equipe[0], oferecimento, "Participante", 30)  # membro da equipe que também assiste
     for id_pessoa in R.sample(externos, R.randint(8, 15)) + R.sample(colaboradores, 3) + R.sample(disponiveis, 2):
         insc.inscrever(id_pessoa, oferecimento, "Participante", 30)
@@ -514,7 +519,7 @@ def criar_requisitos(cur, atividades: list[Atividade]) -> None:
 
 def criar_tarefas(cur, atividades: list[Atividade], equipes: dict[int, list[int]]) -> None:
     """De 2 a 5 tarefas por projeto, com status coerente com o andamento do projeto."""
-    for projeto in (a for a in atividades if a.subtipo == "PROJETO"):
+    for projeto in (a for a in atividades if a.subtipo == "PROJETO" and a.status != "cancelada"):
         equipe = equipes[projeto.id]
         for k in range(R.randint(2, 5)):
             prazo = data_aleatoria(projeto.inicio, projeto.fim)

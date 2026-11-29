@@ -1,5 +1,5 @@
 import {
-  atuacaoPorCargo, atuacaoPorPapel, eventosRecentes, feedbackMedia, historicoPessoa, impactoAex, maisParticipativos,
+  atuacaoPorCargo, atuacaoPorPapel, cargaMembros, progressoProjetos, eventosRecentes, feedbackMedia, historicoPessoa, impactoAex, maisParticipativos,
   menosParticipativos, participantesAtividade, pessoasPorExpertise, postsPorAtividade, postsPorMes, postsPorRede,
   requisitosDemandados, saldo, topPosts,
 } from '../services/metricas'
@@ -22,3 +22,5 @@ export const useRequisitosDemandados = (...a: Parameters<typeof requisitosDemand
   useApi(requisitosDemandados, ...a)
 export const useSaldo = (...a: Parameters<typeof saldo>) => useApi(saldo, ...a)
 export const useFeedbackMedia = (...a: Parameters<typeof feedbackMedia>) => useApi(feedbackMedia, ...a)
+export const useCargaMembros = (...a: Parameters<typeof cargaMembros>) => useApi(cargaMembros, ...a)
+export const useProgressoProjetos = (...a: Parameters<typeof progressoProjetos>) => useApi(progressoProjetos, ...a)

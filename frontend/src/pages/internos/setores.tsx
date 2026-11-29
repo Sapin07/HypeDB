@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import Badge from '../../components/Badge/badge';
-import '../../components/Button/button.css';
+import Button from '../../components/Button/button';
 import PageHeader from '../../components/PageHeader/pageHeader';
 import SetorLogo from '../../components/SetorLogo/setorLogo';
 import Table, { type Coluna } from '../../components/Table/table';
@@ -10,8 +10,8 @@ import { useQuadroMembros } from '../../hooks/pessoa';
 import { useCargos, useSetores } from '../../hooks/setores';
 import type { MembroQuadro, StatusMembro } from '../../interfaces/pessoa';
 import { data, texto } from '../../utils/formato';
+import { NovoMembroDialog } from '../dialogs/pessoa';
 
-// Setores que não viram tab: a Diretoria tem tab própria (todos os diretores) e AEX só tem diretor.
 const FORA_DAS_TABS = ['Diretoria', 'AEX'];
 
 function Setores() {
@@ -19,6 +19,8 @@ function Setores() {
     const tab = params.get('tab') ?? 'geral';
     const setores = useSetores();
     const cargos = useCargos();
+    const [novo, setNovo] = useState(false);
+    const [versao, setVersao] = useState(0);
     const idDiretor = cargos.data?.find((c) => c.nome === 'Diretor')?.id_cargo;
 
     const tabs = [
@@ -32,10 +34,20 @@ function Setores() {
 
     return (
         <>
-            <PageHeader titulo="Setores" subtitulo="Membros por setor e cargo atual" />
+            <PageHeader
+                titulo="Setores"
+                subtitulo="Membros por setor e cargo atual"
+                acoes={<Button onClick={() => setNovo(true)}>Novo membro</Button>}
+            />
             <Tabs tabs={tabs} valor={tab} onChange={(id) => setParams({ tab: id })} />
-            {/* Diretoria só busca depois de saber o id do cargo Diretor */}
-            {(tab !== 'diretoria' || idDiretor) && <TabelaMembros key={tab} filtro={filtro} />}
+            {(tab !== 'diretoria' || idDiretor) && <TabelaMembros key={`${tab}-${versao}`} filtro={filtro} />}
+            {novo && (
+                <NovoMembroDialog
+                    idSetor={filtro.id_setor}
+                    onFechar={() => setNovo(false)}
+                    onSalvo={() => { setNovo(false); setVersao((v) => v + 1); }}
+                />
+            )}
         </>
     );
 }

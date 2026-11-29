@@ -42,10 +42,12 @@ class ParticipacaoService(CrudService[Participacao]):
         de: date | None = None,
         ate: date | None = None,
         metrica: Literal["participacoes", "presencas", "horas"] = "participacoes",
+        categoria: Literal["membro", "colaborador", "externo"] | None = None,
         limite: int = 10,
     ) -> list[dict]:
-        """Ranking de quem mais participou. `valor` é a métrica escolhida; id_setor = reuniões e atividades do setor."""
-        params = dict(id_atividade=id_atividade, subtipo=subtipo, id_setor=id_setor, de=de, ate=ate, metrica=metrica, limite=limite)
+        """Ranking de quem mais participou. `valor` é a métrica escolhida"""
+        params = dict(id_atividade=id_atividade, subtipo=subtipo, id_setor=id_setor, de=de, ate=ate, metrica=metrica,
+                      categoria=categoria, limite=limite)
         return await fetch_all(conn, _MAIS_PARTICIPATIVOS, params)
 
     @staticmethod
@@ -58,8 +60,7 @@ class ParticipacaoService(CrudService[Participacao]):
         criterio: Literal["participacoes", "impacto"] = "participacoes",
         limite: int = 10,
     ) -> list[dict]:
-        """Membros do período que menos participaram ou impactaram (engajamento dos posts das suas atividades).
-        Com `rede`, só contam atividades e posts dessa rede. Inclui quem tem zero participações."""
+        """Membros do período que menos participaram ou impactaram (engajamento dos posts das suas atividades)."""
         params = dict(de=de, ate=ate, rede=rede, criterio=criterio, limite=limite)
         return await fetch_all(conn, _MENOS_PARTICIPATIVOS, params)
 
@@ -182,6 +183,13 @@ com_valor AS (
            END AS valor
     FROM por_pessoa pp
     JOIN pessoa pe ON pe.id_pessoa = pp.id_pessoa
+    WHERE CASE CAST(%(categoria)s AS text)
+              WHEN 'membro'      THEN EXISTS (SELECT 1 FROM membro m WHERE m.id_pessoa = pp.id_pessoa)
+              WHEN 'colaborador' THEN EXISTS (SELECT 1 FROM colaborador c WHERE c.id_pessoa = pp.id_pessoa)
+              WHEN 'externo'     THEN NOT EXISTS (SELECT 1 FROM membro m WHERE m.id_pessoa = pp.id_pessoa)
+                                 AND NOT EXISTS (SELECT 1 FROM colaborador c WHERE c.id_pessoa = pp.id_pessoa)
+              ELSE TRUE
+          END
 ),
 
 ranking AS (
@@ -375,7 +383,9 @@ ORDER BY id_papel, linha;
 """
 
 _PARTICIPANTES_ATIVIDADE = """
-SELECT pe.id_pessoa,
+SELECT p.id_participacao,
+       p.data_inscricao,
+       pe.id_pessoa,
        pe.nome,
        pe.email,
        CASE WHEN m.id_pessoa IS NOT NULL AND c.id_pessoa IS NOT NULL THEN 'membro_e_colaborador'

@@ -9,7 +9,9 @@ import Tabs from '../../components/Tabs/tabs';
 import { useHistoricoPessoa } from '../../hooks/metricas';
 import { useColaboradores, usePessoas } from '../../hooks/pessoa';
 import type { Colaborador, Pessoa } from '../../interfaces/pessoa';
+import { removerPessoa } from '../../services/pessoa';
 import { data, numero, texto } from '../../utils/formato';
+import { PessoaDialog, TornarColaboradorDialog } from '../dialogs/pessoa';
 
 const TABS = [
     { id: 'colaborador', rotulo: 'Colaboradores' },
@@ -23,6 +25,20 @@ function Pessoas() {
     const tipo: Tipo = params.get('tab') === 'externo' ? 'externo' : 'colaborador';
     const [busca, setBusca] = useState('');
     const [aberta, setAberta] = useState<Pessoa>();
+    const [dialog, setDialog] = useState<
+        { tipo: 'nova' | 'novo-colaborador' } | { tipo: 'editar' | 'tornar-colaborador'; pessoa: Pessoa }
+    >();
+    const fechar = () => setDialog(undefined);
+    const salvo = () => { fechar(); setAberta(undefined); pessoas.reload(); colaboradores.reload(); };
+    const apagar = async (p: Pessoa) => {
+        if (!confirm(`Apagar ${p.nome}? Participações e vínculos impedem a remoção.`)) return;
+        try {
+            await removerPessoa(p.id_pessoa);
+            salvo();
+        } catch (e) {
+            alert((e as Error).message);
+        }
+    };
 
     // Membros atuais ficam fora desta seção (estão em Internos); ex-membros podem aparecer como colaboradores
     const pessoas = usePessoas({ tipo, sem_membros_atuais: true, limit: 1000 });
@@ -53,12 +69,30 @@ function Pessoas() {
             ]),
         { titulo: 'Cidade', render: (p) => texto(p.cidade) },
         { titulo: 'Telefone', render: (p) => texto(p.telefone) },
-        { titulo: '', render: (p) => <Button variant="ghost" size="sm" onClick={() => setAberta(p)}>Ver</Button> },
+        {
+            titulo: '',
+            render: (p) => (
+                <span className="acoes-linha">
+                    <Button variant="ghost" size="sm" onClick={() => setAberta(p)}>Ver</Button>
+                    <Button variant="ghost" size="sm" onClick={() => setDialog({ tipo: 'editar', pessoa: p })}>Editar</Button>
+                    {tipo === 'externo' && (
+                        <Button variant="ghost" size="sm" onClick={() => setDialog({ tipo: 'tornar-colaborador', pessoa: p })}>Tornar colaborador</Button>
+                    )}
+                    <Button variant="ghost" size="sm" color="red" onClick={() => apagar(p)}>Apagar</Button>
+                </span>
+            ),
+        },
     ];
 
     return (
         <>
-            <PageHeader titulo="Pessoas" subtitulo="Quem se relaciona com o Hype sem ser membro" />
+            <PageHeader
+                titulo="Pessoas"
+                subtitulo="Quem se relaciona com o Hype sem ser membro"
+                acoes={tipo === 'colaborador'
+                    ? <Button onClick={() => setDialog({ tipo: 'novo-colaborador' })}>Novo colaborador</Button>
+                    : <Button onClick={() => setDialog({ tipo: 'nova' })}>Nova pessoa</Button>}
+            />
             <Tabs tabs={[...TABS]} valor={tipo} onChange={(id) => setParams({ tab: id })} />
             <div className="filtros">
                 <label>
@@ -68,6 +102,13 @@ function Pessoas() {
                 <span className="pequeno">{linhas ? `${linhas.length} pessoas` : ''}</span>
             </div>
             <Table colunas={colunas} linhas={linhas} chave={(p) => p.id_pessoa} loading={pessoas.loading} error={pessoas.error} />
+
+            {dialog?.tipo === 'nova' && <PessoaDialog onFechar={fechar} onSalvo={salvo} />}
+            {dialog?.tipo === 'novo-colaborador' && <PessoaDialog novoColaborador onFechar={fechar} onSalvo={salvo} />}
+            {dialog?.tipo === 'editar' && (
+                <PessoaDialog pessoa={dialog.pessoa} colaborador={colab.get(dialog.pessoa.id_pessoa)} onFechar={fechar} onSalvo={salvo} />
+            )}
+            {dialog?.tipo === 'tornar-colaborador' && <TornarColaboradorDialog pessoa={dialog.pessoa} onFechar={fechar} onSalvo={salvo} />}
 
             <Dialog aberto={!!aberta} onFechar={() => setAberta(undefined)} titulo={aberta?.nome} largo>
                 {aberta && <DetalhePessoa pessoa={aberta} colaborador={colab.get(aberta.id_pessoa)} />}
