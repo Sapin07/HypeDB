@@ -1,4 +1,4 @@
-CREATE EXTENSION IF NOT EXISTS btree_gist;   -- p/ EXCLUDE em Ocupa (RN01)
+CREATE EXTENSION IF NOT EXISTS btree_gist;   
 
 CREATE TYPE status_membro      AS ENUM ('ativo', 'inativo', 'ex-membro');
 CREATE TYPE subtipo_atividade  AS ENUM ('EVENTO', 'REUNIAO', 'ATIVIDADE_SETOR', 'PROJETO', 'OFERECIMENTO_AEX');
@@ -76,8 +76,6 @@ CREATE TABLE setor (
     descricao TEXT
 );
 
--- ATENÇÃO: o seed deve inserir 'Diretor' PRIMEIRO (id_cargo = 1); o índice
--- parcial uq_ocupa_diretor_ativo abaixo depende disso.
 CREATE TABLE cargo (
     id_cargo INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nome     TEXT NOT NULL UNIQUE
@@ -105,18 +103,10 @@ CREATE TABLE ocupa (
         daterange(data_inicio, data_fim, '[]') WITH &&
     )
 );
--- RN01: no máximo um Diretor ativo por setor ("exatamente um" fica na aplicação)
 CREATE UNIQUE INDEX uq_ocupa_diretor_ativo
     ON ocupa (id_setor) WHERE id_cargo = 1 AND data_fim IS NULL;
 
--- 
--- #####################################################################
--- Atividade e subclasses (disjunta e total: RN03)
--- Disjunção: a subclasse referencia (id_atividade, subtipo) e fixa o seu
--- subtipo via CHECK; assim uma atividade só cabe em UMA subclasse.
--- Totalidade: a aplicação insere atividade + subclasse na mesma transação.
--- 
--- #####################################################################
+
 CREATE TABLE atividade (
     id_atividade INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     subtipo      subtipo_atividade NOT NULL,
@@ -229,7 +219,6 @@ CREATE TABLE certificado (
     carga_horaria    NUMERIC(6,2) CHECK (carga_horaria IS NULL OR carga_horaria >= 0)
 );
 
--- RN04: quem não é membro só participa de Evento e Oferecimento de AEX
 CREATE FUNCTION fn_rn04_participacao() RETURNS trigger AS $$
 DECLARE
     v_subtipo subtipo_atividade;
