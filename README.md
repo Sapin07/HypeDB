@@ -1,14 +1,23 @@
 # HypeDB
 
-> É preciso Python, NodeJs e um PostgreSQL instalado local ou via Docker (não responsabiliso por windows)
+> É preciso Python 3.11+, Node.js e Docker (ou um PostgreSQL local, se preferir sofrer). Não me responsabilizamos por Windows.
 
-## comandos
+## Setup rápido
 
 ```bash
-python tasks.py 
+cp .env.example .env
+python tasks.py setup            # venv + pip + npm install
+docker compose up -d --wait       # sobe o Postgres
+python tasks.py db               # cria o schema
+python tasks.py seed             # dados fictícios
+python tasks.py dev              # back + front juntos
 ```
 
-## Setup
+Depois é só abrir http://localhost:5173 (front) ou http://localhost:8000/docs (API).
+
+> Caso "python" não esteja funcionando tente `py tasks.py ...` ou até mesmo `python3 tasks.py ...`.
+
+## Setup (detalhado)
 
 ```bash
 cp .env.example .env
@@ -20,15 +29,16 @@ roda `npm install` no frontend.
 
 ## Banco
 
-- **Docker:** `docker compose up -d --wait` (recomendo docker btw mas da pra rodar local e só ajustar as envs para conectar)
+- **Docker (recomendo, btw):** `docker compose up -d --wait`
+- **Postgres local:** Crie o banco e ajuste as variáveis no `.env` para conectar.
 
 ## Comandos
 
 | Comando | O que faz |
 |---|---|
-| `python tasks.py db` | cria o schema no banco (`backend/db/*.sql`); `db --reset` apaga tudo e recria |
-| `python tasks.py dev` | sobe backend e frontend juntos |
-| `python tasks.py back` | sobe só a API (http://localhost:8000, docs em `/docs`) |
-| `python tasks.py front` | sobe só o frontend (http://localhost:5173) |
-
-> No Windows (comece a usar sistema de verdade), se `python` não for reconhecido, use `py tasks.py ...`.
+| `python tasks.py setup` | Cria o venv, instala as dependências do back e do front |
+| `python tasks.py db` | Cria o schema no banco (`backend/db/*.sql`); `db --reset` apaga tudo e recria |
+| `python tasks.py seed` | Popula o banco com dados fictícios (rode depois do `db --reset`) |
+| `python tasks.py dev` | Sobe backend e frontend juntos (Ctrl+C encerra os dois) |
+| `python tasks.py back` | Sobe só a API (http://localhost:8000, docs em `/docs`) |
+| `python tasks.py front` | Sobe só o frontend (http://localhost:5173) |
